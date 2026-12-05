@@ -1,0 +1,1641 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>মাদ্রাসা — অ্যাডমিন প্যানেল</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* মেধা-বিকাশ ডিজাইন সিস্টেম: রয়্যাল নীল + সবুজ, সাদা গোল কার্ড, নীল হেডার, নিচে নেভিগেশন। এটিই অ্যাপের একমাত্র স্টাইলশিট। */
+:root{
+  --bg:#eaf1fc; --surface:#ffffff; --surface2:#e3ecfb; --strip:#d9e6fb; --ink:#0f1c45; --muted:#5a6a95; --line:#d3def4;
+  --brand:#1847d4; --brand-hi:#3a6df0; --brand-dk:#0f2f9e; --on-brand:#ffffff;
+  --green:#1f9d3e; --red:#e83a3a; --purple:#7a35e0; --orange:#f08a0c; --gold:#f0a30c;
+  --ok:#1f9d3e; --bad:#e83a3a; --warn:#d98200; --info:#1847d4;
+  --ok-soft:#dff5e4; --bad-soft:#fde4e4; --warn-soft:#fdeed2; --info-soft:#dfe9fd;
+  --shadow:0 6px 18px rgba(24,71,212,.12); --r:18px;
+  --f:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a1330; --surface:#122046; --surface2:#1a2c5c; --strip:#1b2f66; --ink:#e7eeff; --muted:#9db0de; --line:#28407e;
+  --brand:#5f8cff; --brand-hi:#86a9ff; --brand-dk:#1847d4; --on-brand:#06123a;
+  --ok:#4cd07a; --bad:#ff7777; --warn:#f0b24a; --info:#8fb0ff; --ok-soft:#14351f; --bad-soft:#401a1a; --warn-soft:#3b2d10; --info-soft:#18295c;
+  --shadow:0 6px 18px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1330; --surface:#122046; --surface2:#1a2c5c; --strip:#1b2f66; --ink:#e7eeff; --muted:#9db0de; --line:#28407e;
+  --brand:#5f8cff; --brand-hi:#86a9ff; --brand-dk:#1847d4; --on-brand:#06123a;
+  --ok:#4cd07a; --bad:#ff7777; --warn:#f0b24a; --info:#8fb0ff; --ok-soft:#14351f; --bad-soft:#401a1a; --warn-soft:#3b2d10; --info-soft:#18295c;
+  --shadow:0 6px 18px rgba(0,0,0,.4); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.55;padding:0!important;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.3;text-wrap:balance;font-weight:700}
+h2{font-size:1.2rem} h3{font-size:1.02rem} p{margin:0}
+.muted{color:var(--muted)} .sm{font-size:.86rem} .num{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;gap:12px} .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))} .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+
+/* ---- অ্যাপ কাঠামো ---- */
+.wrap{min-height:100vh}
+.app{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.app:not(.wide){box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(15,47,158,.18)}}
+.app.nonav{padding-bottom:30px}
+.appbar{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;min-height:58px;color:#fff;
+  padding:max(8px,env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(180deg,var(--brand),var(--brand-dk))}
+.appbar h1{font-size:1.15rem;text-align:center;color:#fff;font-weight:700}
+.appbar .ab{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.25rem;cursor:pointer;display:grid;place-items:center;position:relative}
+.appbar .ab:hover{background:rgba(255,255,255,.28)}
+.appbar .ab.pad{visibility:hidden}
+.appbar .ab i{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:99px;background:var(--red);font-size:.7rem;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--brand)}
+.appbar.home{grid-template-columns:auto 1fr auto;padding-bottom:14px}
+.appbar .who{display:flex;gap:10px;align-items:center;min-width:0}
+.appbar .who b{display:block;font-size:1.05rem;overflow-wrap:anywhere;line-height:1.2} .appbar .who span{font-size:.82rem;opacity:.9}
+.appbar .acts{display:flex;gap:8px}
+.page{padding:14px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.page.anim>*{animation:rise .4s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.strip{background:var(--strip);color:var(--brand);font-weight:700;padding:8px 14px;border-radius:12px;font-size:.98rem}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:.86rem;font-weight:500}
+.hint{background:var(--info-soft);color:var(--info);border-radius:14px;padding:10px 14px;font-size:.88rem}
+.lock{display:inline-flex;gap:6px;align-items:center;background:var(--info-soft);color:var(--brand);padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700}
+
+/* নিচের নেভিগেশন */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:560px;margin:0 auto;display:flex;background:var(--surface);border-top:1px solid var(--line);border-radius:20px 20px 0 0;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(24,71,212,.12)}
+.bnav button{flex:1;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:12px;color:var(--muted);font-size:.74rem;font-weight:600;position:relative}
+.bnav button span{font-size:1.35rem;line-height:1.2;filter:grayscale(.6) opacity(.8)}
+.bnav button.on{color:var(--brand)} .bnav button.on span{filter:none;transform:translateY(-1px) scale(1.1)}
+.bnav button.on::after{content:"";position:absolute;top:-6px;width:26px;height:3px;border-radius:3px;background:var(--brand)}
+.bnav button i{position:absolute;top:0;right:22%;min-width:17px;height:17px;border-radius:99px;background:var(--red);color:#fff;font-size:.66rem;font-style:normal;display:grid;place-items:center;padding:0 3px}
+
+/* ---- কার্ড ও টাইল ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);min-width:0}
+.card.flat{box-shadow:none;background:var(--surface2)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{border-radius:16px;padding:12px 10px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 8px 16px -8px rgba(0,0,0,.4);min-width:0;border:0;font:inherit}
+.tile .ti{font-size:1.5rem;line-height:1.3} .tile span{font-size:.88rem;opacity:.95} .tile b{font-size:1.45rem;line-height:1.2;font-weight:700}
+.tile.t1{background:linear-gradient(160deg,#2a5bea,#1440c4)} .tile.t2{background:linear-gradient(160deg,#2db04c,#177f31)}
+.tile.t3{background:linear-gradient(160deg,#f5504a,#d52b2b)} .tile.t4{background:linear-gradient(160deg,#8d48f0,#6628cc)}
+.tile.t5{background:linear-gradient(160deg,#f5a21a,#d97f06)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qbtn{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:.84rem;box-shadow:var(--shadow);color:var(--ink);min-width:0;text-align:center;line-height:1.25}
+.qbtn:hover{border-color:var(--brand)} .qbtn:active{transform:scale(.96)}
+.qbtn i{font-style:normal;font-size:1.55rem;width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.qbtn.c1 i{background:#dbe7ff}.qbtn.c2 i{background:#dcf5e5}.qbtn.c3 i{background:#fde3e0}.qbtn.c4 i{background:#efe1ff}.qbtn.c5 i{background:#ffefcb}.qbtn.c6 i{background:#d9f1f7}
+.sel{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:var(--shadow);position:relative}
+.sel select{border:0;background:transparent;font-weight:700;font-size:1.05rem;padding:6px 0;appearance:none;-webkit-appearance:none;cursor:pointer}
+.sel::after{content:"⌄";position:absolute;right:14px;top:50%;transform:translateY(-60%);font-size:1.4rem;color:var(--muted);pointer-events:none}
+.pic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:700;color:#fff;background:linear-gradient(145deg,var(--brand-hi),var(--brand-dk));border:3px solid #fff;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pic.big{width:104px;height:104px;font-size:2.8rem;margin:0 auto;border-width:4px}
+.kv{display:flex;gap:10px;padding:6px 14px;font-size:.95rem} .kv span{flex:0 0 38%;color:var(--muted)} .kv b{font-weight:600;overflow-wrap:anywhere;flex:1}
+.kv::before{content:none}
+.sumbox{background:linear-gradient(160deg,var(--brand),var(--brand-dk));color:#fff;border-radius:16px;padding:14px;text-align:center;font-weight:700;line-height:1.9;box-shadow:var(--shadow)}
+.congrats{text-align:center;padding:14px;border-radius:18px;background:linear-gradient(180deg,#fff6d6,#fff);border:1px solid #f4dd8f;color:#8a5a00;font-weight:700;font-size:1.2rem}
+.tabs2{display:flex;border-bottom:2px solid var(--line)} .tabs2 button{flex:1;background:none;border:0;padding:10px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs2 button.on{color:var(--brand);border-color:var(--brand)}
+.feebox{background:linear-gradient(160deg,var(--brand-hi),var(--brand));color:#fff;border-radius:16px;padding:14px;text-align:center;font-weight:700;box-shadow:var(--shadow)} .feebox b{display:block;font-size:1.9rem}
+.paym{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .paym button{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 4px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.paym button em{font-style:normal;font-size:1.5rem}
+.paym button.on{border-color:var(--brand);background:var(--info-soft)}
+
+/* ---- বাটন ---- */
+.btn{border:0;cursor:pointer;border-radius:14px;padding:11px 20px;font-weight:700;color:var(--on-brand);background:linear-gradient(180deg,var(--brand-hi),var(--brand));
+  box-shadow:0 6px 14px -6px var(--brand);transition:transform .15s,filter .15s;position:relative;overflow:hidden}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,#34b552,var(--green));color:#fff;box-shadow:0 6px 14px -6px var(--green)}
+.btn.ghost{background:var(--surface);color:var(--brand);border:1.5px solid var(--brand);box-shadow:none}
+.btn.bad{background:linear-gradient(180deg,#f45b5b,var(--red));color:#fff;box-shadow:0 6px 14px -6px var(--red)}
+.btn.sm{padding:7px 14px;font-size:.85rem;border-radius:12px} .btn.block{width:100%;display:block;text-align:center;padding:13px}
+.btn.pill{border-radius:99px;padding:12px 18px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.linkbtn{background:none;border:0;padding:2px 0;color:var(--brand);font-weight:700;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--brand-hi);outline-offset:2px}
+
+/* ---- ফর্ম ---- */
+.field{display:flex;flex-direction:column;gap:5px;min-width:0} .field label{font-size:.84rem;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:13px;padding:11px 13px}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent);outline:0}
+textarea{resize:vertical;min-height:84px}
+.inp{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
+.inp i{font-style:normal;font-size:1.2rem;color:var(--brand)} .inp input{border:0;box-shadow:none!important;background:transparent;padding:14px 0}
+
+/* ---- ব্যাজ ও চিপ ---- */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--surface2);color:var(--muted)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.bad{background:var(--bad-soft);color:var(--bad)} .badge.warn{background:var(--warn-soft);color:var(--warn)} .badge.info{background:var(--info-soft);color:var(--info)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;cursor:pointer;font-weight:600}
+.chip.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+
+/* ---- তালিকা, টেবিল, অন্যান্য ---- */
+.list{display:flex;flex-direction:column} .item{flex-wrap:wrap;display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);min-width:0} .item:last-child{border-bottom:0}
+.item .grow{flex:1;min-width:120px} .item .grow b{display:block;overflow-wrap:anywhere}
+.avatar{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(145deg,var(--brand-hi),var(--brand-dk))}
+.avatar.gold{background:linear-gradient(145deg,#34b552,var(--green))}
+.nic{width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:1.3rem;background:var(--surface2)}
+.nic.bad{background:var(--bad-soft)}.nic.warn{background:var(--warn-soft)}.nic.ok{background:var(--ok-soft)}.nic.info{background:var(--info-soft)}
+.empty{text-align:center;padding:26px 14px;color:var(--muted)} .empty .big{font-size:2.3rem;display:block}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--strip);color:var(--brand);font-size:.84rem} td.name{white-space:normal;min-width:150px} tr:last-child td{border-bottom:0}
+.marks{width:70px;padding:6px 8px;text-align:center}
+.stat{display:flex;gap:12px;align-items:center} .stat .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;background:var(--info-soft)} .stat b{display:block;font-size:1.45rem;line-height:1.15}
+.bar{height:9px;border-radius:9px;background:var(--surface2);overflow:hidden} .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--brand),var(--brand-hi))}
+.ring{position:relative;display:grid;place-items:center;flex:0 0 auto} .ring svg{transform:rotate(-90deg)} .ring .t{position:absolute;text-align:center;font-weight:700;line-height:1.1}
+.ring .bg{stroke:var(--surface2)} .ring .fg{stroke-linecap:round}
+.seg{display:flex;gap:6px} .seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:6px 11px;cursor:pointer;font-weight:700;min-width:58px}
+.seg button.p.on{background:var(--green);color:#fff;border-color:var(--green)} .seg button.a.on{background:var(--red);color:#fff;border-color:var(--red)} .seg button.l.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px} .cal .h{text-align:center;font-size:.76rem;color:var(--muted);font-weight:700}
+.cal .d{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.88rem;font-weight:600;color:var(--ink)}
+.cal .d.p{background:var(--green);color:#fff} .cal .d.a{background:var(--red);color:#fff} .cal .d.l{background:var(--orange);color:#fff} .cal .d.hol{background:var(--info-soft);color:var(--info)}
+.cal .d.today{outline:2px solid var(--brand);outline-offset:1px}
+.k{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.alertcard{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bad-soft);border:1.5px solid color-mix(in srgb,var(--bad) 45%,transparent)} .alertcard .ab{font-size:1.7rem}
+.receipt{position:relative;padding:18px;border-radius:16px;background:var(--surface2);border:1.5px dashed var(--brand);overflow:hidden}
+.receipt .rrow{display:flex;justify-content:space-between;gap:12px;padding:5px 0} .receipt .rrow span{color:var(--muted)} .receipt .rrow b{text-align:right;overflow-wrap:anywhere}
+.receipt .rrow.big b{font-size:1.5rem;color:var(--brand)} .receipt .rline{border-top:1.5px dashed var(--line);margin:10px 0}
+.receipt .stamp{position:absolute;right:14px;bottom:14px;transform:rotate(-12deg);border:2.5px solid var(--ok);color:var(--ok);padding:2px 12px;border-radius:10px;font-weight:700;opacity:.85}
+.receipt .bism{text-align:center;color:var(--brand);font-weight:700}
+.chart text{fill:var(--muted);font-size:11px} .chart .grid{stroke:var(--line)} .chart .inc{fill:var(--brand)} .chart .exp{fill:var(--orange)}
+
+/* মডাল, টোস্ট, স্প্ল্যাশ */
+.veil{position:fixed;inset:0;z-index:80;background:rgba(8,18,60,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:up .28s both}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+@media(min-width:640px){.veil{align-items:center}.sheet{border-radius:24px}}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{background:var(--brand-dk);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:.9rem;animation:rise .3s both,fade .3s 2.3s reverse forwards;box-shadow:var(--shadow)}
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(180deg,var(--brand),var(--brand-dk));animation:splashOut .6s 1.1s both}
+#splash .emb{font-size:4rem} #splash b{display:block;font-size:1.5rem} @keyframes splashOut{to{opacity:0;visibility:hidden}}
+
+/* ---- পাবলিক হোম ও লগইন ---- */
+.land{min-height:100vh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 22px 22px;background:linear-gradient(180deg,#bcd7ff 0%,#eaf3ff 38%,var(--bg) 62%)}
+:root[data-theme="dark"] .land{background:linear-gradient(180deg,#14307a,var(--bg) 60%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .land{background:linear-gradient(180deg,#14307a,var(--bg) 60%)}}
+.logo-emb{width:92px;height:92px;margin:6px auto 4px;display:block}
+.land h1{font-size:2rem;color:var(--brand);line-height:1.15} .land h1 em{display:block;font-style:normal;color:var(--green);font-size:1.9rem}
+.land .tag{margin-top:6px;font-weight:600;color:var(--ink)}
+.scene{width:100%;margin:10px 0 0}
+.wave{margin:-8px -22px 0;width:calc(100% + 44px);height:60px;display:block}
+.land .cta{width:100%;display:flex;flex-direction:column;gap:12px;margin-top:auto;padding-top:14px}
+.note-pill{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:.85rem}
+.pillbtn{background:var(--brand);color:#fff;border-radius:99px;padding:6px 26px;font-weight:700;display:inline-block;font-size:1.05rem;margin:6px 0 4px}
+.ticker{display:flex;align-items:center;gap:8px;overflow:hidden;border-radius:14px;background:var(--surface);border:1px solid var(--line);padding:8px 12px}
+.tk{font-weight:700;color:var(--brand);white-space:nowrap} .tkwrap{overflow:hidden;flex:1} .tkrun{display:inline-flex;gap:36px;white-space:nowrap;animation:tkm 30s linear infinite} @keyframes tkm{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tkrun{animation:none;white-space:normal;flex-wrap:wrap}}
+.verse{text-align:center;padding:18px 14px;border-radius:18px;background:linear-gradient(160deg,var(--brand),var(--brand-dk));color:#fff}
+.verse .ar{font-size:1.6rem;line-height:2;direction:rtl} .verse .vl{opacity:.85;font-size:.84rem;margin-top:4px}
+.datestrip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.fac{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)} .lead{line-height:1.85}
+.timeline{border-left:3px solid var(--brand);margin-left:8px;padding-left:14px} .tl{position:relative;padding:6px 0}
+.tl::before{content:"";position:absolute;left:-23px;top:12px;width:11px;height:11px;border-radius:50%;background:var(--green)}
+.faq details{border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:8px;background:var(--surface)} .faq summary{cursor:pointer;font-weight:700}
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 22px 0;text-align:center;background:linear-gradient(180deg,#c7ddff,#eef5ff 45%,var(--bg))}
+:root[data-theme="dark"] .login{background:linear-gradient(180deg,#14307a,var(--bg) 55%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .login{background:linear-gradient(180deg,#14307a,var(--bg) 55%)}}
+.login form{width:100%;display:flex;flex-direction:column;gap:12px;margin-top:12px;text-align:left}
+.skyline{margin-top:auto;width:calc(100% + 44px);margin-left:-22px;margin-right:-22px;display:block}
+
+/* ---- অ্যাডমিন ---- */
+.app.wide{max-width:1240px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.adm{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start;padding:16px}
+.side{position:sticky;top:74px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow)}
+.tab{display:flex;align-items:center;gap:10px;border:0;background:transparent;cursor:pointer;text-align:left;padding:10px 12px;border-radius:12px;font-weight:600;color:var(--muted)}
+.tab:hover{background:var(--surface2);color:var(--ink)} .tab.on{background:var(--brand);color:#fff}
+.adm main{min-width:0}
+.drawer{display:none}
+@media(max-width:900px){
+  .adm{grid-template-columns:minmax(0,1fr);padding:0}.adm main{padding:14px 16px}
+  .side{display:none}
+  .drawer.open{display:flex;position:fixed;inset:0;z-index:70;background:rgba(8,18,60,.55)}
+  .drawer .dp{width:min(300px,84vw);background:var(--surface);height:100%;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px;animation:slide .25s both}
+  @keyframes slide{from{transform:translateX(-30px);opacity:0}}
+}
+@media(min-width:901px){.app.wide .bnav{display:none}.app.wide{padding-bottom:30px}.app.wide .appbar .menu{display:none}.app.wide .appbar{grid-template-columns:1fr auto;border-radius:0 0 18px 18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.logo-img{object-fit:cover;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(24,71,212,.25)}
+.schoolphoto{width:100%;max-height:230px;object-fit:cover;border-radius:22px;margin:10px 0 0;box-shadow:var(--shadow);border:3px solid #fff}
+.phototool{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.phototool img{width:96px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.phototool img.lg{width:64px;border-radius:50%}
+.scalegrid{display:grid;gap:6px}.scalegrid .sc{display:flex;gap:8px;justify-content:space-between;padding:6px 10px;border-radius:10px;background:var(--surface2);font-size:.9rem}
+
+</style>
+
+<div id="splash" aria-hidden="true"><div><div class="emb">🕌</div><b>মাদ্রাসা ম্যানেজার</b></div></div>
+<div class="wrap" id="app"></div>
+<div id="modal"></div>
+<div id="toast" aria-live="polite"></div>
+
+<script>window.APP_MODE="admin";
+/* ---------- সহায়ক ---------- */
+const $ = s => document.querySelector(s);
+const BD = '০১২৩৪৫৬৭৮৯';
+const bn = n => Number(n).toLocaleString('bn-BD');
+const bnn = n => Number(n).toLocaleString('bn-BD', {useGrouping:false});
+const bnd = s => String(s).replace(/\d/g, d => BD[d]);
+const money = n => '৳ ' + bn(Math.round(n));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const WD = ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const NOW = new Date(), TODAY = ymd(NOW), YM = TODAY.slice(0, 7);
+const fmtDate = s => { const [y, m, d] = s.split('-').map(Number); return bn(d) + ' ' + MONTHS[m - 1] + ' ' + bnn(y); };
+const fmtYM = s => { const [y, m] = s.split('-').map(Number); return MONTHS[m - 1] + ' ' + bnn(y); };
+const shiftYM = (s, k) => { const [y, m] = s.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+const normPhone = s => String(s || '').replace(/[০-৯]/g, d => BD.indexOf(d)).replace(/\D/g, '').slice(-10);
+const initial = s => [...String(s).trim()][0] || '?';
+const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+const tget = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const tset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- UI সহায়ক ---------- */
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 2700); }
+function ring(pct, color, size = 84, label = '') {
+  const v = pct == null ? 0 : pct, r = 15.9155;
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 36 36">
+    <circle class="bg" cx="18" cy="18" r="${r}" fill="none" stroke-width="3.6"/>
+    <circle class="fg" cx="18" cy="18" r="${r}" fill="none" stroke="${color}" stroke-width="3.6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - v}"/></svg>
+    <div class="t" style="font-size:${size > 80 ? 1.15 : .9}rem">${pct == null ? '—' : bn(pct) + '%'}${label ? `<div class="sm muted" style="font-weight:500;font-size:.68rem">${label}</div>` : ''}</div></div>`;
+}
+function empty(icon, msg) { return `<div class="empty"><span class="big">${icon}</span>${msg}</div>`; }
+function countUp() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const to = Number(el.dataset.count), pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+    if (reduced || !isFinite(to)) { el.textContent = pre + bn(to) + suf; return; }
+    const t0 = performance.now(), dur = 900;
+    const step = t => { const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = pre + bn(Math.round(to * e)) + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- মোডাল ফর্ম ---------- */
+function openModal(html) { $('#modal').innerHTML = `<div class="veil" data-act="veil"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`; }
+function closeModal() { $('#modal').innerHTML = ''; }
+function openForm({ title, fields, save, saveLabel = 'সংরক্ষণ', note = '' }) {
+  const f = fields.map(x => {
+    const id = 'f_' + x.k; let inp;
+    if (x.type === 'select') inp = `<select id="${id}">${x.opts.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(x.val) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+    else if (x.type === 'textarea') inp = `<textarea id="${id}" placeholder="${esc(x.ph || '')}">${esc(x.val || '')}</textarea>`;
+    else inp = `<input id="${id}" type="${x.type || 'text'}" value="${esc(x.val ?? '')}" placeholder="${esc(x.ph || '')}" ${x.inputmode ? `inputmode="${x.inputmode}"` : ''}>`;
+    return `<div class="field"><label for="${id}">${esc(x.label)}</label>${inp}</div>`;
+  }).join('');
+  openModal(`<h3 style="margin-bottom:14px;font-size:1.2rem">${esc(title)}</h3><form id="mform" class="stack" style="gap:12px">${f}${note ? `<p class="sm muted">${esc(note)}</p>` : ''}
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn ghost" data-act="close">বাতিল</button><button class="btn">${esc(saveLabel)}</button></div></form>`);
+  $('#mform').onsubmit = e => { e.preventDefault(); const v = {}; fields.forEach(x => v[x.k] = $('#f_' + x.k).value.trim());
+    const miss = fields.find(x => x.req && !v[x.k]); if (miss) { toast(miss.label + ' লিখুন'); return; } if (save(v) !== false) closeModal(); };
+  const first = $('#mform input,#mform select,#mform textarea'); if (first) setTimeout(() => first.focus(), 60);
+}
+function askConfirm(msg, fn, label = 'হ্যাঁ, মুছে ফেলুন') {
+  openModal(`<h3 style="margin-bottom:8px">নিশ্চিত করুন</h3><p class="muted" style="margin-bottom:16px">${esc(msg)}</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="close">না</button><button class="btn bad" id="cfm">${esc(label)}</button></div>`);
+  $('#cfm').onclick = () => { closeModal(); fn(); };
+}
+
+/* ---------- কপি, থিম, CSV ---------- */
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('কপি হয়েছে'); }
+  catch (e) {
+    openModal(`<h3>বার্তাটি কপি করুন</h3><textarea id="cpbox" readonly style="margin:10px 0">${esc(t)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">ঠিক আছে</button></div>`);
+    setTimeout(() => { const x = $('#cpbox'); if (x) { x.focus(); x.select(); } }, 60);
+  }
+}
+const themeBtn = () => `<button class="ab" data-act="theme" aria-label="দিন বা রাতের থিম বদলান" title="থিম">🌓</button>`;
+function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; }
+function toggleTheme() {
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark'; applyTheme(next); tset('madrasa-theme', next);
+}
+async function saveCSV(name, rows) {
+  const d = await use('downloads'); if (!d) { toast('এই ভিউতে ফাইল ডাউনলোড চালু নেই'); return; }
+  const cell = c => { let v = String(c ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const csv = '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+  try { await d.save({ filename: name, data: csv }); toast('ফাইল সংরক্ষিত হয়েছে'); } catch (e) { if (!e || e.code !== 'declined') toast('ফাইল সংরক্ষণ করা যায়নি'); }
+}
+
+/* ---------- নতুন ডিজাইনের কাঠামো: নীল হেডার ও নিচের নেভিগেশন ---------- */
+function bar(title, back, right = '') {      // back = data-act, right = একটি বাটনের HTML
+  return `<header class="appbar">${back ? `<button class="ab" data-act="${back}" aria-label="পিছনে">←</button>` : '<span class="ab pad"></span>'}<h1>${title}</h1>${right || '<span class="ab pad"></span>'}</header>`;
+}
+function bnav(items, on, act) {                // items: [key, icon, label, badge]
+  return `<nav class="bnav" aria-label="মেনু">${items.map(t => `<button class="${on === t[0] ? 'on' : ''}" data-act="${act}" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}${t[3] ? `<i>${bn(t[3])}</i>` : ''}</button>`).join('')}</nav>`;
+}
+const qgrid = items => `<section class="quick">${items.map(x => `<button class="qbtn ${x[0]}" data-act="${x[3]}" ${x[4] ? `data-t="${x[4]}"` : ''}><i>${x[1]}</i>${x[2]}</button>`).join('')}</section>`;
+const EMBLEM = `<svg class="logo-emb" viewBox="0 0 100 100" role="img" aria-label="লোগো"><path d="M20 78C8 62 8 38 22 22M80 78c12-16 12-40-2-56" fill="none" stroke="#1f9d3e" stroke-width="5" stroke-linecap="round"/><path d="M50 8c-14 6-24 18-24 34v22h48V42c0-16-10-28-24-34z" fill="#1847d4"/><path d="M50 20a12 12 0 1 0 6 22 9 9 0 1 1-6-22z" fill="#f5c33b"/><path d="M30 62c8-3 14-1 20 4 6-5 12-7 20-4v14c-8-3-14-1-20 4-6-5-12-7-20-4z" fill="#fff"/><path d="M50 66v14" stroke="#1847d4" stroke-width="2"/></svg>`;
+const SKYLINE = `<svg class="skyline" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><g fill="#9dbdf2" opacity=".7"><path d="M0 110V80h30V60l8-12 8 12v20h20V50l6-14 6 14v30h30V70c0-22 20-34 40-34s40 12 40 34v10h24V56l8-16 8 16v24h26V66c10-22 26-30 40-30 14 0 28 8 36 30v14h24V54l6-14 6 14v26h22v30z"/></g></svg>`;
+
+/* ছবি ও লোগো: অ্যাডমিন আপলোড করলে ছোট করে মাদ্রাসার তথ্যের সাথেই রাখা হয় */
+const emblem = () => (core && core.madrasa.logo) ? `<img class="logo-emb logo-img" src="${esc(core.madrasa.logo)}" alt="লোগো">` : EMBLEM;
+function resizeImage(file, max, type, q) {
+  return new Promise((ok, no) => {
+    if (!file || !/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) { no(new Error('type')); return; }
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const r = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+      const x = c.getContext('2d'); if (type === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL(type, q)); };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error('load')); }; im.src = url; });
+}
+
+</script>
+<script>/* ---------- ডেটা ---------- */
+let core = null;          // মাদ্রাসা, ক্লাস, ছাত্র, পরীক্ষা, ফি, নোটিশ
+let att = {};             // { 'YYYY-MM': { 'YYYY-MM-DD': { classId: { studentId: 'p'|'a'|'l' } } } }
+let ledgerY = {};         // { '2026': [ {id,date,type,cat,amount,note} ] } — শুধু অ্যাডমিন
+const store = { mode: 'wait', db: null, admin: false, coreLoaded: false, err: '' };
+const ui = { role: 'home', tab: 'dash', pTab: 'home', tTab: 'att', tSub: 'rep', tid: '', tphone: tget('madrasa-tphone') || '', child: null, pmonth: YM, phone: tget('madrasa-phone') || '',
+  cls: '', date: TODAY, exam: null, fm: YM, lm: YM, q: '', scls: '', gok: '', aok: false, subCls: '', pub: 'home', ftab: 'm', pexam: '', lk: 'g', drawer: false, gq: '' };
+
+function sha256(msg) {
+  const K = [], H = []; let n = 2;
+  while (K.length < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; }
+    if (p) { if (H.length < 8) H.push((Math.pow(n, .5) % 1) * 4294967296 | 0); K.push((Math.pow(n, 1 / 3) % 1) * 4294967296 | 0); } n++; }
+  const b = new TextEncoder().encode(msg), l = b.length, nb = ((l + 9 + 63) >> 6) << 6, d = new Uint8Array(nb);
+  d.set(b); d[l] = 128; const dv = new DataView(d.buffer);
+  dv.setUint32(nb - 4, (l * 8) >>> 0); dv.setUint32(nb - 8, Math.floor(l * 8 / 4294967296));
+  const h = H.slice(), w = new Array(64), rr = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let o = 0; o < nb; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    let a = h[0], b2 = h[1], c = h[2], dd = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = (e & f) ^ (~e & g), t1 = (hh + S1 + ch + K[i] + w[i]) | 0,
+        S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = (a & b2) ^ (a & c) ^ (b2 & c), t2 = (S0 + mj) | 0;
+      hh = g; g = f; f = e; e = (dd + t1) | 0; dd = c; c = b2; b2 = a; a = (t1 + t2) | 0; }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + b2) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + dd) | 0; h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0; }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+const passHash = (t, pw) => sha256(t.salt + '|' + String(pw).replace(/[০-৯]/g, d => BD.indexOf(d)).trim());
+const curT = () => core && core.teachers.find(t => t.id === ui.tid);
+const weekOff = () => { const v = core && core.madrasa.weekOff; return ({ '5': [5], '56': [5, 6], '': [] })[v == null ? '5' : v] || [5]; };
+function holidayFor(cid, ds) {
+  const dow = new Date(ds + 'T00:00:00').getDay();
+  if (weekOff().includes(dow)) return { reason: 'সাপ্তাহিক ছুটি', weekly: true };
+  return core.holidays.find(h => (h.classId === 'all' || h.classId === cid) && h.from <= ds && ds <= h.to) || null;
+}
+function classDays(m, cid) { const o = {}; Object.keys(att[m] || {}).forEach(d => { const v = att[m][d][cid]; if (v && Object.keys(v).length) o[d] = v; }); return o; }
+function saveAttAll() { Object.keys(att).forEach(m => core.classes.forEach(c => saveAtt(m, c.id))); }
+const clone = o => JSON.parse(JSON.stringify(o));
+const cls = id => core.classes.find(c => c.id === id);
+const stu = id => core.students.find(s => s.id === id);
+const feeLedger = () => core ? core.feeLog.map(f => ({ id: f.id, date: f.date, type: 'in', cat: f.month.startsWith('x:') ? 'পরীক্ষার ফি' : 'ছাত্র ফি', amount: f.amount, auto: true,
+  note: ((core.students.find(s => s.id === f.sid) || {}).name || '') + ' — ' + feeLabel(f.month) + (f.by ? ' · ' + f.by : '') })) : [];
+const allLedger = () => Object.values(ledgerY).flat().concat(feeLedger());
+
+let admissions = [];
+const saveDemo = () => tset('madrasa-demo-v1', JSON.stringify({ core, att, ledgerY, admissions, creds }));
+const dirty = {}, busy = {};
+function persist(key) { clearTimeout(dirty[key]); dirty[key] = setTimeout(() => flush(key), 300); }
+async function flush(key) {
+  if (busy[key]) return persist(key);
+  dirty[key] = 0; busy[key] = true;
+  try {
+    if (store.mode === 'demo') {
+      saveDemo();
+    } else if (key === 'core') await store.db.doc('school/core').set(coreBase());
+    else if (key.startsWith('cls:')) { const cid = key.slice(4); await store.db.doc('class/' + cid).set(classDoc(cid)); }
+    else if (key.startsWith('cred:')) { const k = key.slice(5); if (creds[k]) await store.db.doc('cred/' + k).set(creds[k]); else await store.db.doc('cred/' + k).delete(); }
+    else if (key.startsWith('att:')) { const [m, cid] = key.slice(4).split('|'); await store.db.doc('att/' + m + '_' + cid).set({ days: classDays(m, cid) }); }
+    else if (key.startsWith('led:')) { const y = key.slice(4); await store.db.doc('private/l' + y).set({ items: ledgerY[y] || [] }); }
+  } catch (e) { toast('সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন'); }
+  busy[key] = false;
+}
+const saveCore = () => persist('core');
+const saveClass = cid => persist('cls:' + cid);
+/* ডেটা ভাগ: school/core = মাদ্রাসা, ক্লাস, শিক্ষক, ছুটি, সাধারণ নোটিশ (শুধু অ্যাডমিন লেখে)
+   class/<id> = ক্লাসের ছাত্র, পরীক্ষা, ফি, ক্লাস-নোটিশ (শিক্ষক ও অ্যাডমিন লেখে)
+   att/<মাস>_<ক্লাস> = হাজিরা, private/l<বছর> = মাদ্রাসার হিসাব (শুধু অ্যাডমিন) */
+function coreBase() { return { madrasa: core.madrasa, classes: core.classes, teachers: core.teachers, holidays: core.holidays, notices: core.notices.filter(n => !n.classId) }; }
+function classDoc(cid) {
+  const ids = new Set(core.students.filter(s => s.classId === cid).map(s => s.id)), feeRec = {};
+  ids.forEach(id => { if (core.feeRec[id]) feeRec[id] = core.feeRec[id]; });
+  return { students: core.students.filter(s => s.classId === cid), exams: core.exams.filter(e => e.classId === cid), feeRec,
+    feeLog: core.feeLog.filter(f => f.classId === cid), notices: core.notices.filter(n => n.classId === cid),
+    homework: core.homework.filter(h => h.classId === cid), leaves: core.leaves.filter(l => l.classId === cid), payReq: core.payReq.filter(p => p.classId === cid) };
+}
+const classCache = {};
+function applyClassDoc(cid, d) {
+  if (!core) { classCache[cid] = d; return; }
+  core.students.filter(s => s.classId === cid).forEach(s => delete core.feeRec[s.id]);
+  core.students = core.students.filter(s => s.classId !== cid).concat(d.students || []); core.homework = core.homework || []; core.leaves = core.leaves || []; core.payReq = core.payReq || [];
+  core.exams = core.exams.filter(e => e.classId !== cid).concat(d.exams || []);
+  core.feeLog = core.feeLog.filter(f => f.classId !== cid).concat(d.feeLog || []);
+  core.notices = core.notices.filter(n => n.classId !== cid).concat(d.notices || []);
+  ['homework', 'leaves', 'payReq'].forEach(k => { core[k] = (core[k] || []).filter(x => x.classId !== cid).concat(d[k] || []); });
+  Object.assign(core.feeRec, d.feeRec || {});
+}
+function applyBase(b) {
+  if (!core) core = blankCore();
+  core.madrasa = b.madrasa || core.madrasa; core.classes = b.classes || []; core.teachers = b.teachers || []; core.holidays = b.holidays || [];
+  core.notices = core.notices.filter(n => n.classId).concat(b.notices || []);
+  Object.keys(classCache).forEach(cid => { applyClassDoc(cid, classCache[cid]); delete classCache[cid]; });
+}
+const isTeacher = () => ui.role === 'teacher';
+const tcid = T => T.role === 'sub' ? ((ui.subCls && cls(ui.subCls)) ? ui.subCls : ((core.classes.find(c => c.id === T.classId) || core.classes[0] || {}).id || '')) : T.classId;
+const scopeClass = () => (isTeacher() && curT()) ? tcid(curT()) : '';
+const actor = () => (isTeacher() && curT()) ? curT().name : 'অ্যাডমিন';
+const EXAM_TYPES = ['সাময়িক পরীক্ষা', 'মাসিক পরীক্ষা', 'ত্রৈমাসিক', 'অর্ধবার্ষিক', 'বার্ষিক', 'অন্যান্য'];
+const saveAtt = (m, cid) => persist('att:' + m + '|' + cid);
+const saveLed = y => persist('led:' + y);
+
+function blankCore() {
+  return { madrasa: { name: 'আপনার মাদ্রাসার নাম', addr: '', phone: '', weekOff: '5' }, classes: [], students: [], exams: [], feeRec: {}, feeLog: [], notices: [], teachers: [], holidays: [], homework: [], leaves: [], payReq: [] };
+}
+
+function sampleData() {
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const classes = [{id:'c1',name:'নূরানী'},{id:'c2',name:'নাজেরা'},{id:'c3',name:'হিফজ'},{id:'c4',name:'ইবতেদায়ী ৫ম'}];
+  const fees = {c1:500,c2:600,c3:1000,c4:800};
+  const list = [['আব্দুল্লাহ আল মামুন','মোঃ আব্দুর রহিম'],['মুহাম্মদ ইব্রাহিম','মোঃ জাকির হোসেন'],['আব্দুর রহমান','মোঃ শফিকুল ইসলাম'],['ইউসুফ আহমেদ','মোঃ নুরুল আমিন'],['হামজা খান','মোঃ সোহেল রানা'],
+    ['ওমর ফারুক','মোঃ আনোয়ার হোসেন'],['বিলাল হোসেন','মোঃ কামরুল হাসান'],['যায়েদ বিন সাবিত','মোঃ আলমগীর কবির'],['তাহমিদ হাসান','মোঃ মাহবুবুর রহমান'],['আনাস মাহমুদ','মোঃ ফারুক আহমেদ'],
+    ['সালমান ফারসি','মোঃ হাবিবুর রহমান'],['মুআজ বিন জাবাল','মোঃ ইমাম হোসেন'],['খালিদ সাইফুল্লাহ','মোঃ রফিকুল ইসলাম'],['আব্দুল কাদের','মোঃ সিরাজুল ইসলাম'],['তালহা বিন উবায়দুল্লাহ','মোঃ মনিরুজ্জামান'],
+    ['যুবায়ের আহমাদ','মোঃ শাহজাহান মিয়া'],['আম্মার ইয়াসির','মোঃ দেলোয়ার হোসেন'],['হুযাইফা ইয়ামান','মোঃ আব্দুল করিম'],['সা’দ বিন আবি ওয়াক্কাস','মোঃ ওসমান গনি'],['আবু উবায়দা','মোঃ তৌহিদুল ইসলাম']];
+  const students = list.map((p, i) => {
+    const cid = classes[i % 4].id;
+    const sib = i === 12;
+    return { id: 's' + (i + 1), name: p[0], classId: cid, roll: Math.floor(i / 4) + 1, father: sib ? list[0][1] : p[1],
+      phone: '017110000' + pad(sib ? 1 : i + 1), fee: fees[cid], admDate: shiftYM(YM, i % 7 === 6 ? -1 : -8) + '-05', addr: 'গ্রাম: দক্ষিণ পাড়া, উপজেলা সদর' };
+  });
+  // হাজিরা
+  const A = {};
+  for (let k = 0; k < 26; k++) {
+    const d = new Date(NOW); d.setDate(d.getDate() - k);
+    if (d.getDay() === 5) continue;
+    const ds = ymd(d), m = ds.slice(0, 7); A[m] = A[m] || {}; A[m][ds] = {};
+    classes.forEach(c => { A[m][ds][c.id] = {}; students.filter(s => s.classId === c.id).forEach(s => {
+      const r = rnd(); A[m][ds][c.id][s.id] = r > .13 ? 'p' : (r > .5 ? 'a' : 'l'); }); });
+  }
+  // পরীক্ষা
+  const subs = [['কুরআন',100],['আরবি',100],['বাংলা',100],['গণিত',100],['ইসলামিয়াত',100]];
+  const ed = new Date(NOW); ed.setDate(ed.getDate() - 28);
+  const exams = classes.map((c, i) => {
+    const marks = {};
+    students.filter(s => s.classId === c.id).forEach(s => { marks[s.id] = {}; subs.forEach((_, j) => { marks[s.id][j] = Math.round(34 + rnd() * 64); }); });
+    return { id: 'e' + (i + 1), name: 'অর্ধবার্ষিক পরীক্ষা ' + bnn(NOW.getFullYear()), type: 'অর্ধবার্ষিক', classId: c.id, date: ymd(ed), fee: 100,
+      subjects: subs.map(x => ({ n: x[0], full: x[1] })), marks, published: i !== 1 };
+  });
+  // ফি
+  const feeRec = {};
+  students.forEach((s, i) => { feeRec[s.id] = {};
+    [shiftYM(YM, -2), shiftYM(YM, -1), YM].forEach((m, j) => { const r = rnd(); if (r > .18 + (j === 2 ? .25 : 0)) feeRec[s.id][m] = r > .9 ? Math.round(s.fee / 2) : s.fee; }); });
+  const feeLog = [];
+  students.forEach(s => Object.keys(feeRec[s.id]).forEach(m => { const day = m === YM ? Math.min(NOW.getDate(), 10) : 10;
+    feeLog.push({ id: uid(), sid: s.id, classId: s.classId, month: m, amount: feeRec[s.id][m], date: m + '-' + pad(day), by: 'অ্যাডমিন' }); }));
+  // হিসাব
+  const L = {};
+  for (let k = 5; k >= 0; k--) {
+    const m = shiftYM(YM, -k), y = m.slice(0, 4); L[y] = L[y] || [];
+    const push = (type, cat, amount, note, day) => L[y].push({ id: uid(), date: m + '-' + pad(day), type, cat, amount, note });
+    push('in', 'দান ও সদকা', Math.round(8000 + rnd() * 18000), 'জুমার দান', 20);
+    if (rnd() > .5) push('in', 'যাকাত', Math.round(15000 + rnd() * 30000), 'যাকাত ফান্ড', 6);
+    push('out', 'শিক্ষক বেতন', Math.round(48000 + rnd() * 6000), 'শিক্ষকদের বেতন', 5);
+    push('out', 'বিদ্যুৎ ও পানি', Math.round(2200 + rnd() * 1200), 'বিদ্যুৎ বিল', 9);
+    push('out', 'খাবার', Math.round(14000 + rnd() * 7000), 'আবাসিক ছাত্রদের খাবার', 15);
+    if (rnd() > .6) push('out', 'ভবন মেরামত', Math.round(4000 + rnd() * 9000), 'মেরামত খরচ', 18);
+  }
+  const notices = [
+    { id: 'n1', date: TODAY, title: 'আগামী সপ্তাহে অভিভাবক সভা', body: 'সম্মানিত অভিভাবকগণ, আগামী শনিবার বাদ জোহর মাদ্রাসা মিলনায়তনে অভিভাবক সভা অনুষ্ঠিত হবে। সবার উপস্থিতি কাম্য।' },
+    { id: 'n2', date: shiftYM(YM, 0) + '-01', title: 'মাসিক ফি পরিশোধের অনুরোধ', body: 'চলতি মাসের ফি মাসের ১৫ তারিখের মধ্যে পরিশোধ করার জন্য বিনীত অনুরোধ করা হলো।' },
+    { id: 'n3', classId: 'c1', date: TODAY, title: 'নূরানী বিভাগ: আগামী সপ্তাহের পড়া', body: 'আগামী সপ্তাহে ১ম সবক থেকে ৩য় সবক পর্যন্ত মুখস্থ করে আসতে হবে।' }];
+  const dp = k => { const d = new Date(NOW); d.setDate(d.getDate() + k); return ymd(d); };
+  const homework = [{ id: 'hw1', classId: 'c1', title: 'আরবি বর্ণমালা লেখা', body: 'আলিফ থেকে ইয়া পর্যন্ত খাতায় ৩ বার লিখে আনতে হবে।', date: TODAY, due: dp(2), sub: 'আরবি' }, { id: 'hw2', classId: 'c2', title: 'সূরা ফাতিহা মুখস্থ', body: 'তাজবিদসহ সূরা ফাতিহা মুখস্থ করে শোনাতে হবে।', date: TODAY, due: dp(3), sub: 'কুরআন' }];
+  const teachers = [{ id: 't1', name: 'মাওলানা আব্দুল্লাহ', phone: '01800000001', classId: 'c1', salt: 'a1' }, { id: 't2', name: 'ক্বারী ইউসুফ', phone: '01800000002', classId: 'c3', salt: 'a2' }];
+  teachers.forEach(t => t.hash = passHash(t, '1234'));
+  const cr = {}; students.forEach(s => { const k = 'g_' + normPhone(s.phone); if (!cr[k]) { const salt = 'sg' + normPhone(s.phone); cr[k] = { phone: normPhone(s.phone), salt, hash: stretch(salt, '1234'), v: 2 }; } });
+  const holidays = [{ id: 'h1', classId: 'all', from: dp(4), to: dp(5), reason: 'জাতীয় দিবস' }, { id: 'h2', classId: 'c3', from: dp(9), to: dp(9), reason: 'হিফজ বিভাগের খতম অনুষ্ঠান' }];
+  return { core: { madrasa: { name: 'দারুল ইলম মাদ্রাসা', addr: 'নমুনা ঠিকানা, ঢাকা', phone: '০১৭০০-০০০০০০', weekOff: '5', email: 'info@example.com', est: '1998', tagline: 'ইলম, আমল ও আখলাকের সমন্বয়ে আদর্শ মানুষ গড়ার প্রতিষ্ঠান',
+    about: 'দারুল ইলম মাদ্রাসা কুরআন ও সুন্নাহর আলোকে নূরানী, নাজেরা, হিফজ ও ইবতেদায়ী স্তরে পাঠদান করে। অভিজ্ঞ শিক্ষকদের তত্ত্বাবধানে প্রতিটি ছাত্রের প্রতি আলাদা যত্ন নেওয়া হয়।',
+    facilities: 'অভিজ্ঞ ও আন্তরিক শিক্ষকমণ্ডলী\nপ্রতিদিনের হাজিরা ও ফলাফল অভিভাবকের অ্যাপে\nসন্তান অনুপস্থিত থাকলে সাথে সাথে নোটিফিকেশন\nপরিচ্ছন্ন ও নিরাপদ পরিবেশ',
+    routine: '৬:০০|ফজরের নামাজ ও তিলাওয়াত\n৮:০০|ক্লাস শুরু\n১২:৩০|জোহরের নামাজ ও বিরতি\n৩:০০|পুনরাবৃত্তি ও হিফজ\n৫:৩০|ছুটি',
+    admOpen: true, admSession: 'শিক্ষাবর্ষ ২০২৭', admDeadline: dp(40), admNote: 'আবেদন জমার পর মাদ্রাসা থেকে আপনার সাথে যোগাযোগ করা হবে।' }, classes, students, exams, feeRec, feeLog, notices, teachers, holidays, homework, leaves: [{ id: 'lv1', sid: 's1', classId: 'c1', from: dp(1), to: dp(2), reason: 'অসুস্থতা (জ্বর)', date: TODAY, status: 'pending' }], payReq: [] }, att: A, ledgerY: L, creds: cr,
+    admissions: [{ id: 'ad1xyz', name: 'আব্দুল্লাহ ইবনে উমর', father: 'মোঃ হারুন অর রশিদ', mother: 'মোছাঃ ফাতেমা', phone: '01755000001', dob: '2018-03-10', classId: 'c1', wantName: 'নূরানী', prev: '', addr: 'দক্ষিণ পাড়া', note: 'আবাসিক সুবিধা আছে কি?', date: TODAY, status: 'new', ts: Date.now() },
+      { id: 'ad2xyz', name: 'মুহাম্মদ ইলিয়াস', father: 'মোঃ আনিসুর রহমান', mother: '', phone: '01755000002', dob: '2016-07-21', classId: 'c3', wantName: 'হিফজ', prev: 'স্থানীয় মক্তব', addr: 'পূর্ব পাড়া', note: '', date: TODAY, status: 'contacted', ts: Date.now() - 864e5 }] };
+}
+function applySample() {
+  const s = sampleData(); core = s.core; att = s.att; ledgerY = s.ledgerY;
+  creds = s.creds; Object.keys(creds).forEach(k => persist('cred:' + k));
+  admissions = s.admissions; admissions.forEach(r => admWrite(r).catch(() => {}));
+  saveCore(); core.classes.forEach(c => saveClass(c.id)); saveAttAll(); Object.keys(ledgerY).forEach(saveLed); store.coreLoaded = true;
+}
+
+/* ---------- হিসাব-নিকাশ ---------- */
+const DEF_SCALES = {
+  madrasa: [{ min: 80, label: 'মুমতায', pt: 5 }, { min: 70, label: 'জায়্যিদ জিদ্দান', pt: 4 }, { min: 60, label: 'জায়্যিদ', pt: 3 }, { min: 40, label: 'মাকবুল', pt: 2 }, { min: 0, label: 'রাসিব', pt: 0 }],
+  school: [{ min: 80, label: 'A+', pt: 5 }, { min: 70, label: 'A', pt: 4 }, { min: 60, label: 'A-', pt: 3.5 }, { min: 50, label: 'B', pt: 3 }, { min: 40, label: 'C', pt: 2 }, { min: 33, label: 'D', pt: 1 }, { min: 0, label: 'F', pt: 0 }] };
+const kindOf = cid => ((core && core.classes.find(c => c.id === cid)) || {}).kind === 'school' ? 'school' : 'madrasa';
+const scaleFor = cid => { const k = kindOf(cid), s = core && core.madrasa.scales && core.madrasa.scales[k]; return (s && s.length ? s : DEF_SCALES[k]).slice().sort((a, b) => b.min - a.min); };
+function gradeOf(p, cid) { const sc = scaleFor(cid); const g = sc.find(x => p >= x.min) || sc[sc.length - 1]; return [g.label, g.pt]; }
+const failLabel = cid => { const sc = scaleFor(cid); return sc[sc.length - 1].label; };
+function scaleRanges(cid) { const sc = scaleFor(cid); return sc.map((g, i) => ({ from: g.min, to: i === 0 ? 100 : Math.ceil(sc[i - 1].min) - 1, label: g.label, pt: g.pt })); }
+function examRows(ex) {
+  const rows = core.students.filter(s => s.classId === ex.classId && ex.marks[s.id]).map(s => {
+    const m = ex.marks[s.id]; let total = 0, full = 0, fail = false, pts = 0;
+    ex.subjects.forEach((sub, j) => { const v = Number(m[j]) || 0; total += v; full += sub.full; const g = gradeOf(v / sub.full * 100, ex.classId); if (g[1] === 0) fail = true; pts += g[1]; });
+    const pct = full ? total / full * 100 : 0; const gpa = fail ? 0 : pts / Math.max(ex.subjects.length, 1);
+    return { sid: s.id, total, full, pct, gpa, fail, grade: fail ? failLabel(ex.classId) : gradeOf(pct, ex.classId)[0] };
+  }).sort((a, b) => b.total - a.total);
+  rows.forEach((r, i) => r.rank = i + 1); return rows;
+}
+function monthAtt(sid, classId, m) {
+  let p = 0, a = 0, l = 0; const days = {};
+  const mo = att[m] || {};
+  Object.keys(mo).forEach(d => { const v = mo[d][classId] && mo[d][classId][sid]; if (v) { days[d] = v; if (v === 'p') p++; else if (v === 'a') a++; else l++; } });
+  return { p, a, l, days, pct: p + a ? Math.round(p / (p + a) * 100) : null };
+}
+const paid = (sid, m) => ((core.feeRec[sid] || {})[m]) || 0;
+/* ভর্তির তারিখ-ভিত্তিক হিসাব: ভর্তির মাসের আগের মাসে কোনো ফি ধরা হয় না; পরীক্ষার ফি শুধু ভর্তির পরের পরীক্ষায় */
+const admMonth = s => s.admDate ? s.admDate.slice(0, 7) : '';
+const feeOf = (s, m) => { if (m.startsWith('x:')) { const ex = core.exams.find(e => e.id === m.slice(2)); return (ex && ex.fee && (!s.admDate || ex.date >= s.admDate)) ? Number(ex.fee) : 0; } return (admMonth(s) && m < admMonth(s)) ? 0 : s.fee; };
+const due = (s, m) => Math.max(feeOf(s, m) - paid(s.id, m), 0);
+const feeLabel = m => m.startsWith('x:') ? 'পরীক্ষার ফি — ' + ((core.exams.find(e => e.id === m.slice(2)) || {}).name || '') : fmtYM(m);
+const examFees = s => core.exams.filter(e => e.classId === s.classId && e.fee && feeOf(s, 'x:' + e.id) > 0).sort((a, b) => b.date.localeCompare(a.date));
+function ledgerMonth(m) { const it = allLedger().filter(x => x.date.slice(0, 7) === m); const i = it.filter(x => x.type === 'in').reduce((a, b) => a + b.amount, 0), o = it.filter(x => x.type === 'out').reduce((a, b) => a + b.amount, 0); return { items: it, inc: i, exp: o, bal: i - o }; }
+
+</script>
+<script>/* ---------- অভিভাবকের নোটিফিকেশন ----------
+   হাজিরা, ফি, ফলাফল, নোটিশ ও ছুটির তথ্য থেকে নিজে তৈরি হয়। শিক্ষক অনুপস্থিত চিহ্নিত করলেই অভিভাবকের অ্যাপে
+   লাল বার্তা, বেল-এর সংখ্যা ও হোমে সতর্কতা দেখায়। কোন বার্তা দেখা হয়েছে তা অভিভাবকের ফোনেই জমা থাকে। */
+const seenKey = () => 'madrasa-seen-' + normPhone(ui.phone);
+function seenSet() { try { return new Set(JSON.parse(tget(seenKey()) || '[]')); } catch (e) { return new Set(); } }
+function notifFor(s) {
+  const out = [], add = (key, date, icon, tone, title, body) => out.push({ key, date, icon, tone, title, body });
+  for (let k = 0; k < 30; k++) {
+    const d = new Date(NOW); d.setDate(d.getDate() - k); const ds = ymd(d), m = ds.slice(0, 7);
+    const v = att[m] && att[m][ds] && att[m][ds][s.classId] && att[m][ds][s.classId][s.id];
+    const when = k === 0 ? 'আজ' : fmtDate(ds) + ' তারিখে';
+    if (v === 'a') add('a|' + s.id + '|' + ds, ds, '🔴', 'bad', k === 0 ? 'আজ অনুপস্থিত' : 'অনুপস্থিত ছিল', `${s.name} ${when} মাদ্রাসায় অনুপস্থিত ${k === 0 ? 'আছে' : 'ছিল'}।`);
+    else if (v === 'l') add('l|' + s.id + '|' + ds, ds, '🟡', 'warn', 'ছুটিতে ছিল', `${s.name} ${when} ছুটিতে ${k === 0 ? 'আছে' : 'ছিল'}।`);
+  }
+  const dd = due(s, YM); if (dd > 0 && NOW.getDate() >= 10) add('f|' + s.id + '|' + YM, TODAY, '💳', 'warn', 'ফি বাকি আছে', `${fmtYM(YM)} মাসের ${money(dd)} জমা দেওয়া বাকি।`);
+  core.exams.filter(e => e.published && e.classId === s.classId && e.marks[s.id]).forEach(e => add('r|' + e.id + '|' + s.id, e.date, '📝', 'ok', 'ফলাফল প্রকাশিত', `${e.name} (${e.type || 'পরীক্ষা'}) এর ফলাফল দেখা যাচ্ছে।`));
+  const ago = new Date(NOW); ago.setDate(ago.getDate() - 14), plus = new Date(NOW); plus.setDate(plus.getDate() + 7);
+  core.notices.filter(n => (!n.classId || n.classId === s.classId) && n.date >= ymd(ago)).forEach(n => add('n|' + n.id, n.date, '📢', 'info', n.title, n.body.length > 100 ? n.body.slice(0, 100) + '…' : n.body));
+  core.holidays.filter(h => (h.classId === 'all' || h.classId === s.classId) && h.to >= TODAY && h.from <= ymd(plus)).forEach(h => add('h|' + h.id, h.from, '🌙', 'info', 'মাদ্রাসা বন্ধ থাকবে', `${fmtDate(h.from)}${h.to !== h.from ? ' — ' + fmtDate(h.to) : ''} · ${h.reason}`));
+  return out.sort((a, b) => b.date.localeCompare(a.date) || a.key.localeCompare(b.key));
+}
+function unreadCount(kids) { const seen = seenSet(); return kids.reduce((n, s) => n + notifFor(s).filter(x => !seen.has(x.key)).length, 0); }
+function markAllSeen(kids) {
+  const seen = seenSet(); kids.forEach(s => notifFor(s).forEach(x => seen.add(x.key)));
+  tset(seenKey(), JSON.stringify([...seen].slice(-600)));
+}
+function bellBtn(kids) { const n = unreadCount(kids); return `<button class="ab" data-act="ptab" data-t="noti" aria-label="নোটিফিকেশন">🔔${n ? `<i>${bn(n)}</i>` : ''}</button>`; }
+function absentAlert(s) {
+  const m = TODAY.slice(0, 7), v = att[m] && att[m][TODAY] && att[m][TODAY][s.classId] && att[m][TODAY][s.classId][s.id];
+  if (v !== 'a') return '';
+  const t = core.teachers.find(x => x.classId === s.classId);
+  return `<div class="alertcard"><div class="ab">⚠️</div><div><b>আজ ${esc(s.name)} মাদ্রাসায় অনুপস্থিত</b><div class="sm">কারণ জানাতে ${t ? 'শ্রেণী শিক্ষক ' + esc(t.name) + ' এর সাথে' : 'মাদ্রাসা অফিসে'} যোগাযোগ করুন।${t ? ' 📞 ' + esc(bnd(t.phone)) : ''}</div></div></div>`;
+}
+function viewNoti(s) {
+  const items = notifFor(s), prev = ui.notiPrev || new Set();
+  return `<div class="row between"><h2>নোটিফিকেশন</h2><span class="badge info">${esc(s.name.split(' ')[0])}</span></div>
+  ${items.length ? `<div class="card" style="padding:4px 16px"><div class="list">${items.map(x => `<div class="item"><div class="nic ${x.tone}">${x.icon}</div>
+    <div class="grow"><div class="row between" style="flex-wrap:nowrap;gap:8px"><b>${esc(x.title)}</b>${prev.has(x.key) ? '' : '<span class="badge bad">নতুন</span>'}</div><span class="sm" style="color:var(--ink)">${esc(x.body)}</span><span class="sm muted">${fmtDate(x.date)}</span></div></div>`).join('')}</div></div>`
+    : `<div class="card">${empty('🔔', 'কোনো নতুন বার্তা নেই। সন্তান অনুপস্থিত থাকলে এখানে জানানো হবে।')}</div>`}`;
+}
+
+</script>
+<script>/* ---------- লগইন ও নিরাপত্তা (পাসওয়ার্ড-ভিত্তিক, কোনো OTP নেই) ----------
+   creds: { 'g_<মোবাইল>': অভিভাবক, 't_<id>': শিক্ষক/সাব-অ্যাডমিন, 'admin': অ্যাডমিন } → { salt, hash, v } (পাসওয়ার্ড কখনও সরাসরি সংরক্ষিত হয় না) */
+let creds = {};
+const PW_ROUNDS = 3000;
+const cleanPw = pw => String(pw).replace(/[০-৯]/g, d => BD.indexOf(d)).trim();
+const stretch = (salt, pw) => { let h = sha256(salt + '|' + cleanPw(pw)); for (let i = 0; i < PW_ROUNDS; i++) h = sha256(h + salt); return h; };
+function setCred(key, pw, extra) { const salt = uid() + uid() + uid(); creds[key] = Object.assign({}, extra || {}, { salt, hash: stretch(salt, pw), v: 2 }); persist('cred:' + key); }
+function checkCred(key, pw, legacyObj) {
+  const c = creds[key];
+  if (c && c.hash) return c.v === 2 ? c.hash === stretch(c.salt, pw) : c.hash === sha256(c.salt + '|' + cleanPw(pw));
+  if (legacyObj && legacyObj.hash) return legacyObj.hash === passHash(legacyObj, pw);
+  return false;
+}
+const gPassOn = () => !!(core && core.madrasa.gPass);
+const phoneHasStudent = ph => !!core && normPhone(ph).length >= 10 && core.students.some(s => normPhone(s.phone) === normPhone(ph));
+const gExists = ph => gPassOn() ? hasGuardian(ph) : phoneHasStudent(ph);
+const gKey = phone => 'g_' + normPhone(phone);
+const hasGuardian = phone => !!creds[gKey(phone)];
+function ensureGuardian(phone, pw) {            // নতুন অভিভাবক অ্যাকাউন্ট: ছাত্র ভর্তির সময় অ্যাডমিন/শিক্ষক পাসওয়ার্ড দেন
+  if (hasGuardian(phone)) return true;
+  if (!gPassOn() && !cleanPw(pw || '')) return true;
+  if (cleanPw(pw || '').length < 4) { toast('অভিভাবকের প্রাথমিক পাসওয়ার্ড কমপক্ষে ৪ অক্ষর দিন'); return false; }
+  setCred(gKey(phone), pw, { phone: normPhone(phone) }); return true;
+}
+const randPw = () => String(Math.floor(100000 + Math.random() * 900000));
+function credInfo(phone, pw) {
+  openModal(`<h3 style="margin-bottom:8px">🔐 অভিভাবকের লগইন তথ্য</h3><p class="sm muted" style="margin-bottom:12px">এই তথ্য অভিভাবককে জানিয়ে দিন। পাসওয়ার্ড এরপর আর দেখা যাবে না; অভিভাবক নিজে বদলে নিতে পারবেন।</p>
+    <div class="receipt"><div class="rrow"><span>মোবাইল</span><b>${esc(bnd(phone))}</b></div><div class="rrow"><span>পাসওয়ার্ড</span><b>${esc(pw)}</b></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="copy" data-text="${esc('মোবাইল: ' + phone + ' পাসওয়ার্ড: ' + pw)}">কপি</button><button class="btn" data-act="close">ঠিক আছে</button></div>`);
+}
+
+/* অনেকবার ভুল দিলে সাময়িক তালা (এই ডিভাইসে) */
+const fails = {};
+function lockLeft(k) { const f = fails[k]; return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0; }
+function failed(k) { const f = fails[k] = fails[k] || { n: 0, until: 0 }; f.n++; if (f.n >= 5) { f.until = Date.now() + Math.min(60 * 2 ** (f.n - 5), 900) * 1000; } }
+const okLogin = k => { delete fails[k]; };
+
+/* সেশন: ট্যাব খোলা থাকা পর্যন্ত, সর্বোচ্চ ৮ ঘণ্টা (sessionStorage) */
+const SESS = 'madrasa-sess';
+function sessSave(role, id) { try { sessionStorage.setItem(SESS, JSON.stringify({ role, id, exp: Date.now() + 8 * 3600e3 })); } catch (e) {} }
+function sessClear() { try { sessionStorage.removeItem(SESS); } catch (e) {} }
+let sessDone = false;
+function restoreSession() {
+  if (sessDone || !core || !credsReady) return; let s = null; try { s = JSON.parse(sessionStorage.getItem(SESS)); } catch (e) {}
+  if (!s || s.exp < Date.now()) { sessDone = true; sessClear(); return; }
+  if (s.role === 'parent' && gExists(s.id)) { ui.phone = s.id; ui.gok = normPhone(s.id); ui.role = 'parent'; ui.pTab = 'home'; }
+  else if (s.role === 'teacher' && core.teachers.some(t => t.id === s.id)) { const t = core.teachers.find(x => x.id === s.id); ui.tid = t.id; ui.role = 'teacher'; ui.tTab = 'att'; ui.cls = t.classId; }
+  else if (s.role === 'admin' && store.admin && creds.admin) { ui.aok = true; if (location.hash === '#admin') openAdmin(); }
+  sessDone = true; render();
+}
+
+/* ---------- লগইন ফর্ম ---------- */
+const pwField = (id, ph, ac = 'current-password') => `<div class="field"><input id="${id}" type="password" placeholder="${ph}" aria-label="${ph}" autocomplete="${ac}"></div>`;
+const openParentLogin = () => { ui.role = 'login'; ui.lk = 'g'; render(); };
+const openTeacherLogin = () => { if ((window.APP_MODE || 'full') === 'guardian') return; ui.role = 'login'; ui.lk = 't'; render(); };
+const openAdminLogin = () => { ui.role = 'login'; ui.lk = creds.admin ? 'a' : 'as'; render(); };
+function openForgot() {
+  openModal(`<h3 style="margin-bottom:8px">🔑 পাসওয়ার্ড ভুলে গেছেন?</h3><p class="muted" style="line-height:1.8">কোনো ওটিপি বা এসএমএস কোড লাগে না। মাদ্রাসার অ্যাডমিনের সাথে যোগাযোগ করুন, তিনি অ্যাডমিন প্যানেল থেকে আপনার পাসওয়ার্ড রিসেট করে নতুন পাসওয়ার্ড জানিয়ে দেবেন। এরপর সেই পাসওয়ার্ড দিয়ে লগইন করে নিজের পছন্দমতো বদলে নিতে পারবেন।</p>
+    ${core && core.madrasa.phone ? `<div class="card flat" style="margin-top:12px">📞 মাদ্রাসার অফিস: <b>${esc(bnd(core.madrasa.phone))}</b></div>` : ''}
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="close">বুঝেছি</button></div>`);
+}
+const inp = (id, icon, ph, type = 'text', extra = '') => `<label class="inp"><i>${icon}</i><input id="${id}" type="${type}" placeholder="${ph}" aria-label="${ph}" ${extra}></label>`;
+function viewLogin() {
+  const k = ui.lk || 'g', nm = core ? core.madrasa.name : pv('name'), words = nm.split(' ');
+  const title = { g: 'অভিভাবক লগইন', t: 'শিক্ষক / সাব-অ্যাডমিন লগইন', a: 'অ্যাডমিন লগইন', as: 'অ্যাডমিন অ্যাকাউন্ট তৈরি' }[k];
+  const form = k === 'g' ? `<form id="plogin">${inp('pphone', '📱', 'মোবাইল নম্বর', 'tel', `inputmode="numeric" autocomplete="username" value="${esc(ui.phone)}"`)}${gPassOn() ? inp('ppass', '🔒', 'পাসওয়ার্ড', 'password', 'autocomplete="current-password"') : ''}<button class="btn block pill">লগইন</button>${gPassOn() ? '<button type="button" class="linkbtn" style="text-align:center" data-act="forgot">পাসওয়ার্ড ভুলে গেছেন?</button>' : ''}</form>`
+    : k === 't' ? `<form id="tlogin">${inp('tphone', '👤', 'ইউজারনেম বা মোবাইল নম্বর', 'text', `autocomplete="username" value="${esc(ui.tphone)}"`)}${inp('tpass', '🔒', 'পাসওয়ার্ড', 'password', 'autocomplete="current-password"')}<button class="btn block pill">লগইন</button><button type="button" class="linkbtn" style="text-align:center" data-act="forgot">পাসওয়ার্ড ভুলে গেছেন?</button></form>`
+    : k === 'a' ? `<form id="alogin">${inp('au', '👤', 'ইউজারনেম বা মোবাইল নম্বর', 'text', 'autocomplete="username"')}${inp('aw', '🔒', 'পাসওয়ার্ড', 'password', 'autocomplete="current-password"')}<button class="btn block pill">লগইন</button></form>`
+    : `<form id="asetup">${inp('au', '👤', 'ইউজারনেম (ইংরেজিতে, যেমন admin)', 'text', 'autocomplete="username"')}${inp('ap', '📱', 'মোবাইল নম্বর', 'tel', 'inputmode="numeric"')}${inp('aw', '🔒', 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', 'password', 'autocomplete="new-password"')}${inp('aw2', '🔒', 'পাসওয়ার্ড আবার লিখুন', 'password', 'autocomplete="new-password"')}<button class="btn block pill">তৈরি করুন</button></form>`;
+  return `<div class="app nonav"><div class="login"><div class="row between" style="width:100%;flex-wrap:nowrap"><button class="ab" style="background:var(--brand);color:#fff;width:40px;height:40px;border-radius:12px;border:0;cursor:pointer;font-size:1.2rem" data-act="lback" aria-label="পিছনে">←</button>${themeBtn().replace('class="ab"', 'class="ab" style="background:var(--surface2);color:var(--brand);width:40px;height:40px;border-radius:12px;border:0;cursor:pointer"')}</div>
+    ${emblem()}<h2 style="font-size:1.5rem;color:var(--brand)">${esc(words.slice(0, -1).join(' ') || nm)}</h2>${words.length > 1 ? `<h2 style="font-size:1.4rem;color:var(--green)">${esc(words[words.length - 1])}</h2>` : ''}
+    <span class="pillbtn">${title}</span>${k === 'g' ? FAMILY : ''}${k === 'as' ? '<p class="sm muted">একবারই করতে হবে। ভবিষ্যতে এই ইউজারনেম ও পাসওয়ার্ড দিয়ে ঢুকবেন।</p>' : ''}
+    ${form}<p class="sm muted" style="margin-top:6px">🔐 কোনো ওটিপি বা এসএমএস কোড লাগে না</p>${SKYLINE}</div></div>`;
+}
+function tryLogin(kind) {
+  if (!core) { toast('এখনও তথ্য লোড হয়নি, একটু অপেক্ষা করুন'); return false; }
+  const bad = 'লগইন তথ্য মিলছে না';
+  if (kind === 'g') {
+    const ph = $('#pphone').value.trim(), pw = gPassOn() ? $('#ppass').value : '', k = 'g' + normPhone(ph), w = lockLeft(k);
+    if (w) { toast(`অনেকবার ভুল হয়েছে, ${bn(w)} সেকেন্ড পরে চেষ্টা করুন`); return false; }
+    if (normPhone(ph).length < 10 || (gPassOn() ? !checkCred(gKey(ph), pw) : !phoneHasStudent(ph))) { failed(k); toast(gPassOn() ? bad : 'এই নম্বরে কোনো ছাত্র নিবন্ধিত নেই, মাদ্রাসায় যোগাযোগ করুন'); return false; }
+    okLogin(k); ui.phone = ph; ui.gok = normPhone(ph); tset('madrasa-phone', ph); sessSave('parent', ph); ui.role = 'parent'; ui.pTab = 'home'; ui.child = null; closeModal(); render();
+    const n = unreadCount(myChildren()); if (n) toast(`🔔 ${bn(n)}টি নতুন বার্তা আছে`); return true;
+  }
+  if (kind === 't') {
+    const id = $('#tphone').value.trim(), pw = $('#tpass').value, k = 't' + id.toLowerCase(), w = lockLeft(k);
+    if (w) { toast(`অনেকবার ভুল হয়েছে, ${bn(w)} সেকেন্ড পরে চেষ্টা করুন`); return false; }
+    const t = core.teachers.find(x => (normPhone(id).length >= 10 && normPhone(x.phone) === normPhone(id)) || (x.user && x.user.toLowerCase() === id.toLowerCase()));
+    if (!t || !checkCred('t_' + t.id, pw, t)) { failed(k); toast(bad); return false; }
+    okLogin(k); ui.tphone = id; tset('madrasa-tphone', id); sessSave('teacher', t.id); closeModal(); ui.role = 'teacher'; ui.tid = t.id; ui.tTab = 'att'; ui.subCls = ''; ui.cls = t.classId; ui.date = TODAY; ui.pmonth = YM; render(); return true;
+  }
+  if (kind === 'a') {
+    const id = $('#au').value.trim(), pw = $('#aw').value, c = creds.admin, k = 'admin', w = lockLeft(k);
+    if (w) { toast(`অনেকবার ভুল হয়েছে, ${bn(w)} সেকেন্ড পরে চেষ্টা করুন`); return false; }
+    const idOk = c && (id.toLowerCase() === String(c.user || '').toLowerCase() || (normPhone(id).length >= 10 && normPhone(id) === normPhone(c.phone)));
+    if (!idOk || !checkCred('admin', pw)) { failed(k); toast(bad); return false; }
+    okLogin(k); ui.aok = true; sessSave('admin', 'admin'); closeModal(); enterAdmin(); return true;
+  }
+}
+function trySetupAdmin() {
+  const u = $('#au').value.trim(), p = $('#ap').value.trim(), w = $('#aw').value, w2 = $('#aw2').value;
+  if (!/^[A-Za-z0-9_.-]{3,}$/.test(u)) { toast('ইউজারনেম কমপক্ষে ৩ অক্ষর, ইংরেজি অক্ষর বা সংখ্যায় দিন'); return; }
+  if (normPhone(p).length < 10) { toast('সঠিক মোবাইল নম্বর দিন'); return; }
+  if (cleanPw(w).length < 6) { toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন'); return; }
+  if (w !== w2) { toast('দুইবার একই পাসওয়ার্ড লিখুন'); return; }
+  setCred('admin', w, { user: u, phone: normDigits(p) }); ui.aok = true; sessSave('admin', 'admin'); closeModal(); toast('অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে'); enterAdmin();
+}
+function logoutAll() { sessClear(); ui.aok = false; ui.gok = ''; ui.tid = ''; ui.role = 'home'; if (location.hash === '#admin') location.hash = ''; render(); }
+
+/* নিজের পাসওয়ার্ড বদল (অভিভাবক, শিক্ষক, অ্যাডমিন) */
+function openPwChange(key, legacyObj) {
+  openForm({ title: '🔑 পাসওয়ার্ড বদল', saveLabel: 'বদলান', fields: [
+    { k: 'o', label: 'বর্তমান পাসওয়ার্ড', type: 'password', req: 1 }, { k: 'n', label: 'নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)', type: 'password', req: 1 }, { k: 'n2', label: 'নতুন পাসওয়ার্ড আবার', type: 'password', req: 1 }],
+    save: v => {
+      if (!checkCred(key, v.o, legacyObj)) { toast('বর্তমান পাসওয়ার্ড মিলছে না'); return false; }
+      const min = key === 'admin' ? 6 : 4; if (cleanPw(v.n).length < min) { toast(`নতুন পাসওয়ার্ড কমপক্ষে ${bn(min)} অক্ষর দিন`); return false; }
+      if (v.n !== v.n2) { toast('দুইবার একই পাসওয়ার্ড লিখুন'); return false; }
+      const keep = creds[key] ? { user: creds[key].user, phone: creds[key].phone } : {}; setCred(key, v.n, keep); toast('পাসওয়ার্ড বদলানো হয়েছে'); } });
+}
+function openReset(key, who) {                 // অ্যাডমিন কারও পাসওয়ার্ড রিসেট করে
+  const sug = randPw();
+  openForm({ title: 'পাসওয়ার্ড রিসেট — ' + who, saveLabel: 'রিসেট করুন', fields: [{ k: 'w', label: 'নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)', req: 1, val: sug }],
+    note: 'রিসেটের পর এটি নিজে জানিয়ে দিন। তিনি লগইন করে এটি বদলে নিতে পারবেন।',
+    save: v => { if (cleanPw(v.w).length < 4) { toast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের দিন'); return false; }
+      const keep = creds[key] ? { user: creds[key].user, phone: creds[key].phone } : (key.startsWith('g_') ? { phone: key.slice(2) } : {});
+      setCred(key, v.w, keep); const ph = key.startsWith('g_') ? key.slice(2) : '';
+      render(); if (ph) setTimeout(() => credInfo(ph, v.w), 80); else toast('পাসওয়ার্ড রিসেট হয়েছে'); } });
+}
+
+</script>
+<script>/* ---------- শিক্ষক ও অ্যাডমিন উভয়ের ব্যবহৃত কাজ: ছাত্র, হাজিরা, পরীক্ষা, ফি, নোটিশ ---------- */
+function aHead(t, extra = '') { return `<div class="row between"><h2>${t}</h2><div class="row">${extra}</div></div>`; }
+
+function stuListHTML() {
+  const q = ui.q.trim().toLowerCase(), sc = scopeClass() || ui.scls;
+  const list = core.students.filter(s => (!sc || s.classId === sc) && (!q || (s.name + s.father + s.phone).toLowerCase().includes(q) || normPhone(s.phone).includes(normPhone(q) || '#')))
+    .sort((a, b) => a.classId.localeCompare(b.classId) || a.roll - b.roll);
+  if (!list.length) return `<div class="card">${empty('🧒', 'কোনো ছাত্র পাওয়া যায়নি')}</div>`;
+  return `<div class="card" style="padding:4px 16px"><div class="list">${list.map(s => `<div class="item"><div class="avatar">${esc(initial(s.name))}</div>
+    <div class="grow"><b>${esc(s.name)}</b><span class="sm muted">${esc(cls(s.classId)?.name || '—')} · রোল ${bnn(s.roll)} · অভিভাবক: ${esc(s.father)}</span><span class="sm" style="color:var(--brand);font-weight:600">📞 ${esc(bnd(s.phone))}</span></div>
+    <div class="row" style="flex-wrap:wrap;justify-content:flex-end"><button class="btn gold sm" data-act="stu-view" data-id="${s.id}">হিসাব</button><button class="btn ghost sm" data-act="stu-edit" data-id="${s.id}">সম্পাদনা</button><button class="btn ghost sm" data-act="stu-del" data-id="${s.id}" aria-label="মুছুন">🗑</button></div></div>`).join('')}</div></div>`;
+}
+function aStu() {
+  return `${aHead('ছাত্র তালিকা', `<button class="btn" data-act="stu-add">＋ নতুন ছাত্র</button>`)}
+  <div class="row" style="flex-wrap:wrap"><div class="field" style="flex:2;min-width:200px"><input id="sq" data-inp="q" type="search" placeholder="নাম বা মোবাইল নম্বর দিয়ে খুঁজুন" value="${esc(ui.q)}" aria-label="খুঁজুন"></div>
+  ${isTeacher() ? '' : `<div class="field" style="flex:1;min-width:150px"><select data-chg="scls" aria-label="ক্লাস"><option value="">সব ক্লাস</option>${core.classes.map(c => `<option value="${c.id}" ${ui.scls === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>`}</div>
+  <div id="stuList">${stuListHTML()}</div>`;
+}
+function stuForm(s) {
+  if (!core.classes.length) { toast('আগে ক্লাস যোগ করুন'); return; }
+  const sc = scopeClass();
+  openForm({ title: s ? 'ছাত্রের তথ্য সম্পাদনা' : 'নতুন ছাত্র', fields: [
+    { k: 'n', label: 'ছাত্রের নাম', req: 1, val: s?.name },
+    ...(sc ? [] : [{ k: 'c', label: 'ক্লাস', type: 'select', opts: core.classes.map(c => [c.id, c.name]), val: s?.classId || ui.scls }]),
+    { k: 'r', label: 'রোল নম্বর', type: 'number', inputmode: 'numeric', val: s?.roll ?? (core.students.filter(x => x.classId === (sc || ui.scls)).length + 1) }, { k: 'f', label: 'অভিভাবকের নাম', req: 1, val: s?.father },
+    { k: 'p', label: 'অভিভাবকের মোবাইল নম্বর', type: 'tel', inputmode: 'numeric', req: 1, val: s?.phone, ph: '০১৭XXXXXXXX' },
+    { k: 'm', label: 'মাসিক ফি (টাকা)', type: 'number', inputmode: 'numeric', val: s?.fee ?? 500 }, { k: 'a', label: 'ঠিকানা', val: s?.addr },
+    { k: 'ad', label: 'ভর্তির তারিখ (এর আগের মাসের ফি ধরা হবে না)', type: 'date', val: s?.admDate || TODAY },
+    { k: 'w', label: gPassOn() ? 'অভিভাবকের প্রাথমিক পাসওয়ার্ড' : 'অভিভাবকের পাসওয়ার্ড (এখন লাগবে না, ঐচ্ছিক)', val: (!gPassOn() || (s && hasGuardian(s.phone))) ? '' : randPw(), ph: 'নতুন নম্বর হলে দিন' }],
+    note: 'এই মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে অভিভাবক লগইন করবেন। একই নম্বরে আগে অ্যাকাউন্ট থাকলে পাসওয়ার্ড ফাঁকা রাখুন, ভাই-বোন একই অ্যাকাউন্টে যুক্ত হবে।',
+    save: v => { if (normPhone(v.p).length < 10) { toast('সঠিক মোবাইল নম্বর দিন'); return false; }
+      const isNewAcc = !hasGuardian(v.p); if (!ensureGuardian(v.p, v.w)) return false;
+      const d = { name: v.n, classId: sc || v.c, roll: Number(normDigits(v.r)) || 1, father: v.f, phone: normDigits(v.p), fee: Number(normDigits(v.m)) || 0, addr: v.a, admDate: v.ad || TODAY };
+      const old = s ? s.classId : null;
+      if (s) Object.assign(s, d); else core.students.push({ id: uid(), ...d });
+      saveClass(d.classId); if (old && old !== d.classId) saveClass(old);
+      render(); if (isNewAcc && hasGuardian(v.p)) setTimeout(() => credInfo(normDigits(v.p), v.w), 80); else toast(s ? 'তথ্য হালনাগাদ হয়েছে' : 'ছাত্র যোগ হয়েছে'); } });
+}
+function stuDetail(s) {
+  const c = cls(s.classId), ma = monthAtt(s.id, s.classId, YM), ms = [0, 1, 2, 3, 4, 5].map(k => shiftYM(YM, -k));
+  const totalDue = ms.reduce((a, m) => a + due(s, m), 0);
+  const exams = core.exams.filter(e => e.classId === s.classId && e.marks[s.id]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  openModal(`<div class="row" style="flex-wrap:nowrap;gap:12px"><div class="avatar" style="width:52px;height:52px;font-size:1.4rem">${esc(initial(s.name))}</div>
+    <div style="min-width:0"><h3 style="font-size:1.15rem;overflow-wrap:anywhere">${esc(s.name)}</h3><p class="sm muted">${esc(c ? c.name : '')} · রোল ${bnn(s.roll)}</p></div></div>
+    <div class="card flat" style="margin-top:12px"><p class="sm">অভিভাবক: <b>${esc(s.father)}</b></p><p class="sm" style="color:var(--brand);font-weight:600">📞 ${esc(bnd(s.phone))}</p>${s.addr ? `<p class="sm muted">${esc(s.addr)}</p>` : ''}</div>
+    <div class="row" style="flex-wrap:nowrap;gap:14px;margin:14px 0">${ring(ma.pct, 'var(--ok)', 76)}<div><h3>${fmtYM(YM)} এর হাজিরা</h3><p class="sm muted">উপস্থিত ${bn(ma.p)} · অনুপস্থিত ${bn(ma.a)} · ছুটি ${bn(ma.l)}</p></div></div>
+    <div class="row between"><h3>ফি-এর হিসাব</h3><span class="badge ${totalDue ? 'bad' : 'ok'}">${totalDue ? 'মোট বাকি ' + money(totalDue) : '✓ কোনো বাকি নেই'}</span></div>
+    <div class="list">${ms.map(m => { const d = due(s, m); return `<div class="item"><div class="grow"><b>${fmtYM(m)}</b><span class="sm muted">জমা ${money(paid(s.id, m))} / ${money(s.fee)}</span></div>
+      ${d === 0 ? '<span class="badge ok">✓</span>' : `<button class="btn sm gold" data-act="fee-pay" data-sid="${s.id}" data-m="${m}">${money(d)} আদায়</button>`}</div>`; }).join('')}</div>
+    ${exams.length ? `<h3 style="margin-top:12px">সাম্প্রতিক ফলাফল</h3><div class="list">${exams.map(ex => { const r = examRows(ex).find(x => x.sid === s.id);
+      return `<div class="item"><div class="grow"><b>${esc(ex.name)}</b><span class="sm muted">${esc(ex.type || '')} · ${bn(r.total)}/${bn(r.full)} · মেধাক্রম ${bn(r.rank)}</span></div><span class="badge ${r.fail ? 'bad' : 'ok'}">${r.grade}</span></div>`; }).join('')}</div>` : ''}
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">বন্ধ করুন</button></div>`);
+}
+
+function aAtt() {
+  if (!core.classes.length) return `${aHead('হাজিরা')}<div class="card">${empty('🏫', 'আগে ক্লাস ও ছাত্র যোগ করুন')}</div>`;
+  if (!ui.cls || !cls(ui.cls)) ui.cls = core.classes[0].id;
+  const m = ui.date.slice(0, 7), day = (att[m] && att[m][ui.date] && att[m][ui.date][ui.cls]) || {};
+  const hol = holidayFor(ui.cls, ui.date), isT = ui.role === 'teacher';
+  const list = core.students.filter(s => s.classId === ui.cls).sort((a, b) => a.roll - b.roll);
+  const p = list.filter(s => day[s.id] === 'p').length, a = list.filter(s => day[s.id] === 'a').length, l = list.filter(s => day[s.id] === 'l').length;
+  return `${aHead('হাজিরা নিন')}
+  <div class="row" style="flex-wrap:wrap">${isT ? '' : `<div class="field" style="flex:1;min-width:150px"><label>ক্লাস</label><select data-chg="cls">${core.classes.map(c => `<option value="${c.id}" ${ui.cls === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>`}
+  <div class="field" style="flex:1;min-width:150px"><label>তারিখ</label><input type="date" value="${ui.date}" max="${TODAY}" data-chg="date"></div></div>
+  ${hol ? `<div class="banner" style="background:var(--info-soft);color:var(--info)">🌙 এই দিন মাদ্রাসা বন্ধ: ${esc(hol.reason)}। হাজিরা নেওয়া যাবে না।</div>` : ''}
+  <div class="card"><div class="row between" style="margin-bottom:6px"><div class="row sm"><span class="badge ok">উপস্থিত ${bn(p)}</span><span class="badge bad">অনুপস্থিত ${bn(a)}</span><span class="badge warn">ছুটি ${bn(l)}</span></div>
+    <button class="btn gold sm" data-act="att-all" ${hol ? 'disabled' : ''}>সবাই উপস্থিত</button></div>
+    <div class="list">${list.map(s => { const v = day[s.id]; return `<div class="item"><div class="avatar">${esc(initial(s.name))}</div><div class="grow"><b>${esc(s.name)}</b><span class="sm muted">রোল ${bnn(s.roll)}${(() => { const x = monthAtt(s.id, s.classId, m); return x.pct == null ? '' : ' · এ মাসে ' + bn(x.pct) + '%'; })()}</span></div>
+      <div class="seg">${[['p', 'উপস্থিত'], ['a', 'অনুপ'], ['l', 'ছুটি']].map(b => `<button class="${b[0]} ${v === b[0] ? 'on' : ''}" data-act="att-set" data-sid="${s.id}" data-v="${b[0]}" ${hol ? 'disabled' : ''}>${b[1]}</button>`).join('')}</div></div>`; }).join('') || empty('🧒', 'এই ক্লাসে কোনো ছাত্র নেই')}</div></div>
+  ${hol ? '' : notifyCard(list, day)}`;
+}
+
+function notifyCard(list, day) {
+  const ab = list.filter(s => day[s.id] === 'a'); if (!ab.length) return '';
+  return `<div class="card"><h3>📣 অনুপস্থিত ছাত্রের অভিভাবককে জানান</h3>
+  <p class="sm muted" style="margin:4px 0 8px">হাজিরা সংরক্ষণ হওয়ার সাথে সাথে অভিভাবকের অ্যাপে নোটিফিকেশন চলে যায়। চাইলে বার্তাটি কপি করে SMS বা হোয়াটসঅ্যাপেও পাঠাতে পারেন।</p>
+  <div class="list">${ab.map(s => { const msg = `আসসালামু আলাইকুম, আপনার সন্তান ${s.name} আজ (${fmtDate(ui.date)}) মাদ্রাসায় অনুপস্থিত। কারণ জানালে বাধিত হব। — ${core.madrasa.name}`;
+    return `<div class="item"><div class="grow"><b>${esc(s.name)}</b><span class="sm" style="color:var(--brand);font-weight:600">📞 ${esc(bnd(s.phone))}</span></div><button class="btn ghost sm" data-act="copy" data-text="${esc(msg)}">বার্তা কপি</button></div>`; }).join('')}</div></div>`;
+}
+function showReceipt(f) {
+  const s = stu(f.sid) || { name: '—' }, c = cls(f.classId), no = String(f.id).slice(-6).toUpperCase();
+  const txt = `রসিদ #${no}\n${core.madrasa.name}\nছাত্র: ${s.name}${c ? ' (' + c.name + ')' : ''}\nবিবরণ: ${feeLabel(f.month)}\nজমা: ${money(f.amount)}\nতারিখ: ${fmtDate(f.date)}\nগ্রহণকারী: ${f.by || ''}`;
+  openModal(`<div class="receipt"><div class="bism" style="font-size:1.3rem;margin:0">بسم الله</div><h3 style="text-align:center;font-size:1.15rem;overflow-wrap:anywhere">${esc(core.madrasa.name)}</h3>
+    ${core.madrasa.addr ? `<p class="sm muted" style="text-align:center">${esc(core.madrasa.addr)}</p>` : ''}<div class="rline"></div>
+    <div class="rrow"><span>রসিদ নং</span><b>#${no}</b></div><div class="rrow"><span>ছাত্র</span><b>${esc(s.name)}</b></div>${c ? `<div class="rrow"><span>ক্লাস</span><b>${esc(c.name)}</b></div>` : ''}
+    <div class="rrow"><span>বিবরণ</span><b>${esc(feeLabel(f.month))}</b></div><div class="rrow"><span>তারিখ</span><b>${fmtDate(f.date)}</b></div><div class="rrow"><span>গ্রহণকারী</span><b>${esc(f.by || '')}</b></div>
+    <div class="rline"></div><div class="rrow big"><span>জমা</span><b>${money(f.amount)}</b></div><div class="stamp">✓ পরিশোধিত</div></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn gold" data-act="copy" data-text="${esc(txt)}">রসিদ কপি করুন</button><button class="btn ghost" data-act="close">বন্ধ করুন</button></div>`);
+}
+
+
+function parseSubjects(txt) { return txt.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split(/[:：]/); return { n: p[0].trim(), full: Number(normDigits(p[1] || '100')) || 100 }; }); }
+function examForm(ex) {
+  const sc = scopeClass();
+  if (!ex && !core.classes.length) { toast('আগে ক্লাস যোগ করুন'); return; }
+  openForm({ title: ex ? 'পরীক্ষা সম্পাদনা' : 'নতুন পরীক্ষা', note: 'প্রতি লাইনে একটি বিষয়, কোলনের পরে পূর্ণমান। নম্বর দেওয়ার পর বিষয়ের ক্রম বদলাবেন না।', fields: [
+    { k: 'n', label: 'পরীক্ষার নাম', req: 1, ph: 'যেমন: প্রথম সাময়িক পরীক্ষা', val: ex?.name },
+    { k: 't', label: 'পরীক্ষার ধরন', type: 'select', opts: EXAM_TYPES.map(t => [t, t]), val: ex?.type || EXAM_TYPES[0] },
+    ...((ex || sc) ? [] : [{ k: 'c', label: 'ক্লাস', type: 'select', opts: core.classes.map(c => [c.id, c.name]), val: ui.scls }]),
+    { k: 'd', label: 'তারিখ', type: 'date', val: ex?.date || TODAY },
+    { k: 'f', label: 'পরীক্ষার ফি (টাকা, না থাকলে ০)', type: 'number', inputmode: 'numeric', val: ex?.fee ?? 0 },
+    { k: 's', label: 'বিষয় ও পূর্ণমান', type: 'textarea', req: 1, val: ex ? ex.subjects.map(x => x.n + ':' + x.full).join('\n') : 'কুরআন:100\nআরবি:100\nবাংলা:100\nগণিত:100\nইসলামিয়াত:100' }],
+    save: v => { const subs = parseSubjects(v.s); if (!subs.length) { toast('অন্তত একটি বিষয় দিন'); return false; }
+      if (ex) { Object.assign(ex, { name: v.n, type: v.t, date: v.d || TODAY, subjects: subs, fee: Number(normDigits(v.f)) || 0 }); saveClass(ex.classId); render(); toast('পরীক্ষা হালনাগাদ হয়েছে'); }
+      else { const e = { id: uid(), name: v.n, type: v.t, classId: sc || v.c, date: v.d || TODAY, subjects: subs, marks: {}, published: false, fee: Number(normDigits(v.f)) || 0 }; core.exams.push(e); ui.exam = e.id; saveClass(e.classId); render(); toast('পরীক্ষা তৈরি হয়েছে, এবার নম্বর দিন'); } } });
+}
+function aExam() {
+  if (ui.exam) { const ex = core.exams.find(e => e.id === ui.exam); if (ex) return examGrid(ex); ui.exam = null; }
+  const sc = scopeClass(), list = core.exams.filter(e => !sc || e.classId === sc).sort((a, b) => b.date.localeCompare(a.date));
+  return `${aHead('পরীক্ষা ও ফলাফল', `<button class="btn" data-act="exam-add">＋ নতুন পরীক্ষা</button>`)}
+  ${list.length ? list.map(ex => `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(ex.name)}</h3>
+    <p class="sm muted">${esc(cls(ex.classId)?.name || '—')} · ${fmtDate(ex.date)} · ${bn(ex.subjects.length)}টি বিষয়</p><span class="badge info" style="margin-top:6px">${esc(ex.type || 'পরীক্ষা')}</span></div>
+    <span class="badge ${ex.published ? 'ok' : 'warn'}">${ex.published ? 'প্রকাশিত' : 'খসড়া'}</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="exam-open" data-id="${ex.id}">নম্বর দিন</button><button class="btn ghost sm" data-act="exam-edit" data-id="${ex.id}">বিষয় ও তথ্য</button><button class="btn ghost sm" data-act="exam-pub" data-id="${ex.id}">${ex.published ? 'প্রকাশ বন্ধ করুন' : 'অভিভাবকদের জন্য প্রকাশ'}</button><button class="btn ghost sm" data-act="exam-del" data-id="${ex.id}" aria-label="মুছুন">🗑</button></div></div>`).join('')
+    : `<div class="card">${empty('📝', 'এখনও কোনো পরীক্ষা তৈরি হয়নি')}</div>`}`;
+}
+function examGrid(ex) {
+  const list = core.students.filter(s => s.classId === ex.classId).sort((a, b) => a.roll - b.roll);
+  return `<div class="row between"><button class="btn ghost sm" data-act="exam-back">‹ ফিরে যান</button><span class="badge ${ex.published ? 'ok' : 'warn'}">${ex.published ? 'প্রকাশিত' : 'খসড়া'}</span></div>
+  <div><h2>${esc(ex.name)}</h2><p class="muted sm">${esc(ex.type || '')} · ${esc(cls(ex.classId)?.name || '')} · নম্বর লিখলে নিজে নিজেই সংরক্ষিত হবে</p></div>
+  ${list.length ? `<div class="tablewrap"><table><thead><tr><th>রোল</th><th>নাম</th>${ex.subjects.map(s => `<th>${esc(s.n)} (${bn(s.full)})</th>`).join('')}<th>মোট</th><th>গ্রেড</th></tr></thead><tbody>
+  ${list.map(s => { const m = ex.marks[s.id] || {}; return `<tr data-sid="${s.id}"><td>${bnn(s.roll)}</td><td class="name">${esc(s.name)}</td>${ex.subjects.map((sub, j) => `<td><input class="marks" type="number" inputmode="numeric" min="0" max="${sub.full}" value="${m[j] ?? ''}" data-inp="mark" data-sid="${s.id}" data-j="${j}" aria-label="${esc(s.name)} ${esc(sub.n)}"></td>`).join('')}
+    <td class="num" data-tot><b></b></td><td data-gr></td></tr>`; }).join('')}</tbody></table></div>` : `<div class="card">${empty('🧒', 'এই ক্লাসে কোনো ছাত্র নেই')}</div>`}`;
+}
+function updateMarkRow(sid) {
+  const ex = core.exams.find(e => e.id === ui.exam); if (!ex) return;
+  const tr = document.querySelector(`tr[data-sid="${sid}"]`); if (!tr) return;
+  const m = ex.marks[sid] || {}; let t = 0, f = 0, pts = 0, any = false, fail = false;
+  ex.subjects.forEach((s, j) => { if (m[j] !== undefined && m[j] !== '') any = true; const v = Number(m[j]) || 0; t += v; f += s.full; const g = gradeOf(v / s.full * 100, ex.classId); if (g[1] === 0) fail = true; });
+  tr.querySelector('[data-tot] b').textContent = any ? bn(t) : '—';
+  const g = any ? (fail ? failLabel(ex.classId) : gradeOf(t / f * 100, ex.classId)[0]) : '';
+  tr.querySelector('[data-gr]').innerHTML = any ? `<span class="badge ${fail ? 'bad' : 'ok'}">${g}</span>` : '';
+}
+
+function aFee() {
+  const m = ui.fm, sc = scopeClass() || ui.scls, list = core.students.filter(s => !sc || s.classId === sc).sort((a, b) => a.classId.localeCompare(b.classId) || a.roll - b.roll);
+  const got = list.reduce((a, s) => a + paid(s.id, m), 0), exp = list.reduce((a, s) => a + feeOf(s, m), 0);
+  return `${aHead('ফি আদায়')}
+  ${payReqHTML()}
+  <div class="row" style="flex-wrap:wrap"><div class="field" style="min-width:180px;flex:1"><label>মাস</label><select data-chg="fm">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => { const v = shiftYM(YM, -k); return `<option value="${v}" ${v === m ? 'selected' : ''}>${fmtYM(v)}</option>`; }).join('')}</select></div>
+  ${isTeacher() ? '' : `<div class="field" style="min-width:160px;flex:1"><label>ক্লাস</label><select data-chg="scls"><option value="">সব ক্লাস</option>${core.classes.map(c => `<option value="${c.id}" ${ui.scls === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>`}</div>
+  <div class="grid g2"><div class="card stat"><div class="ic">💰</div><div><span class="sm muted">আদায় হয়েছে</span><b>${money(got)}</b></div></div><div class="card stat"><div class="ic">⏳</div><div><span class="sm muted">বাকি আছে</span><b style="color:var(--bad)">${money(Math.max(exp - got, 0))}</b></div></div></div>
+  <div class="bar"><i style="width:${exp ? Math.min(got / exp * 100, 100) : 0}%"></i></div>
+  <div class="card" style="padding:4px 16px"><div class="list">${list.map(s => { const d = due(s, m); return `<div class="item"><div class="avatar">${esc(initial(s.name))}</div><div class="grow"><b>${esc(s.name)}</b><span class="sm muted">${esc(cls(s.classId)?.name || '')} · ফি ${money(feeOf(s, m))}${feeOf(s, m) === 0 && admMonth(s) ? ' (ভর্তি ' + fmtYM(admMonth(s)) + ')' : ''} · জমা ${money(paid(s.id, m))}</span></div>
+    <div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-act="stu-view" data-id="${s.id}" aria-label="ছাত্রের হিসাব">📋</button>${d === 0 ? '<span class="badge ok">✓ পরিশোধিত</span>' : `<button class="btn sm gold" data-act="fee-pay" data-sid="${s.id}">${money(d)} আদায়</button>`}</div></div>`; }).join('') || empty('🧒', 'কোনো ছাত্র নেই')}</div></div>
+  ${examFeeHTML(list)}`;
+}
+
+function aNot() {
+  const sc = scopeClass(), list = core.notices.filter(n => !sc || !n.classId || n.classId === sc).sort((a, b) => b.date.localeCompare(a.date));
+  return `${aHead('নোটিশ বোর্ড', `<button class="btn" data-act="not-add">＋ নতুন নোটিশ</button>`)}
+  ${list.length ? list.map(n => `<div class="card"><div class="row between"><h3 style="overflow-wrap:anywhere">${esc(n.title)}</h3><span class="badge">${fmtDate(n.date)}</span></div>
+    <p style="margin:8px 0 10px;overflow-wrap:anywhere">${esc(n.body)}</p><div class="row between"><span class="badge ${n.classId ? 'info' : 'ok'}">${n.classId ? esc(cls(n.classId)?.name || 'ক্লাস') : 'সব অভিভাবক'}</span>
+    ${(!sc || n.classId === sc) ? `<button class="btn ghost sm" data-act="not-del" data-id="${n.id}">মুছুন</button>` : ''}</div></div>`).join('') : `<div class="card">${empty('📢', 'কোনো নোটিশ নেই। অভিভাবকরা অ্যাপে এখানকার নোটিশ দেখবেন।')}</div>`}`;
+}
+
+
+/* পরীক্ষার ফি, অপেক্ষমাণ পেমেন্ট, ফি গ্রহণ */
+function examFeeHTML(list) {
+  const rows = []; list.forEach(s => examFees(s).forEach(e => rows.push([s, e])));
+  if (!rows.length) return '';
+  return `<div class="strip">পরীক্ষার ফি</div><div class="card" style="padding:4px 14px"><div class="list">${rows.map(([s, e]) => { const d = due(s, 'x:' + e.id);
+    return `<div class="item"><div class="avatar">${esc(initial(s.name))}</div><div class="grow"><b>${esc(s.name)}</b><span class="sm muted">${esc(e.name)} · ${money(e.fee)}</span></div>
+    ${d === 0 ? '<span class="badge ok">✓ পরিশোধিত</span>' : `<button class="btn sm gold" data-act="fee-pay" data-sid="${s.id}" data-m="x:${e.id}">${money(d)} আদায়</button>`}</div>`; }).join('')}</div></div>`;
+}
+function payReqHTML() {
+  const sc = scopeClass(), list = core.payReq.filter(p => p.status === 'pending' && (!sc || p.classId === sc));
+  if (!list.length) return '';
+  return `<div class="strip">অভিভাবকের জানানো পেমেন্ট (যাচাই করুন)</div>${list.map(p => { const s = stu(p.sid); if (!s) return '';
+    return `<div class="card"><div class="row between"><b>${esc(s.name)}</b><span class="badge warn">${esc(p.method)}</span></div><p class="sm muted" style="margin:4px 0 8px">${esc(feeLabel(p.month))} · ${money(p.amount)} · TrxID: <b>${esc(p.trx)}</b> · ${fmtDate(p.date)}</p>
+    <div class="row"><button class="btn gold sm" data-act="pr-ok" data-id="${p.id}">✓ পেয়েছি, গ্রহণ করুন</button><button class="btn ghost sm" data-act="pr-no" data-id="${p.id}">পাইনি</button></div></div>`; }).join('')}`;
+}
+function recordPay(s, m, amt, by) {
+  core.feeRec[s.id] = core.feeRec[s.id] || {}; core.feeRec[s.id][m] = paid(s.id, m) + amt;
+  const f = { id: uid(), sid: s.id, classId: s.classId, month: m, amount: amt, date: TODAY, by: by || actor() }; core.feeLog.push(f); saveClass(s.classId); return f;
+}
+
+</script>
+<script>/* ---------- অভিভাবক অ্যাপ (নতুন ডিজাইন) ---------- */
+function demoBanner() { return store.mode === 'demo' ? `<div class="banner">ডেমো মোড: এখানকার তথ্য শুধু এই ডিভাইসে থাকে। সবার সাথে শেয়ার করতে Claude-এ সাইন-ইন করে এই পেজ খুলুন।</div>` : ''; }
+function myChildren() { const p = normPhone(ui.phone); return (p.length < 10 || ui.gok !== p) ? [] : core.students.filter(s => normPhone(s.phone) === p); }
+const PNAV = [['home', '🏠', 'হোম'], ['prof', '👤', 'প্রোফাইল'], ['noti', '🔔', 'নোটিফিকেশন'], ['more', '⋯', 'আরও']];
+const PTITLE = { prof: 'ছাত্রের প্রোফাইল', att: 'হাজিরা বিবরণ', fee: 'ফি বিবরণ', res: 'পরীক্ষার ফলাফল', noti: 'নোটিফিকেশন', not: 'নোটিশ বোর্ড', hw: 'হোমওয়ার্ক', lv: 'ছুটির আবেদন', more: 'আরও', contact: 'যোগাযোগ' };
+const childHead = s => `<div class="card row" style="flex-wrap:nowrap;gap:12px"><div class="pic">${esc(initial(s.name))}</div><div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(s.name)}</h3><p class="sm muted">ক্লাস: ${esc(cls(s.classId)?.name || '')} · রোল ${bnn(s.roll)}</p></div></div>`;
+const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+
+function viewParent() {
+  if (!core) return `<div class="app nonav">${bar('অভিভাবক', 'logout')}<div class="page"><div class="card">${empty('🕌', 'মাদ্রাসা এখনও তথ্য যোগ করেনি। একটু পরে আবার চেষ্টা করুন।')}</div></div></div>`;
+  const kids = myChildren();
+  if (!kids.length) return `<div class="app nonav">${bar('অভিভাবক', 'logout')}<div class="page"><div class="card">${empty('🔎', 'এই নম্বরে কোনো ছাত্র যুক্ত নেই। মাদ্রাসায় যোগাযোগ করুন।')}</div></div></div>`;
+  if (!ui.child || !kids.some(k => k.id === ui.child)) ui.child = kids[0].id;
+  const s = stu(ui.child), c = cls(s.classId), t = ui.pTab, unread = unreadCount(kids);
+  let head, body = '';
+  const sub = bar(PTITLE[t] || '', 'phome', t === 'att' || t === 'fee' || t === 'res' ? '' : '');
+  if (t === 'home') {
+    head = `<header class="appbar home"><div class="who"><div class="pic">👤</div><div style="min-width:0"><b>${esc(s.father || 'অভিভাবক')}</b><span>অভিভাবক</span></div></div><span></span><div class="acts">${themeBtn()}${bellBtn(kids)}</div></header>`;
+    const ma = monthAtt(s.id, s.classId, YM), d = due(s, YM), tot = feeOf(s, YM), pd = paid(s.id, YM);
+    const uh = core.holidays.filter(h => (h.classId === 'all' || h.classId === s.classId) && h.to >= TODAY).sort((a, b) => a.from.localeCompare(b.from))[0];
+    body = `${demoBanner()}${absentAlert(s)}
+      <div class="sel"><div class="pic">${esc(initial(s.name))}</div><div style="flex:1;min-width:0">${kids.length > 1 ? `<select data-chg="child" aria-label="সন্তান বেছে নিন">${kids.map(k => `<option value="${k.id}" ${k.id === s.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>` : `<b style="font-size:1.05rem;display:block;overflow-wrap:anywhere">${esc(s.name)}</b>`}<div class="sm muted">ক্লাস: ${esc(c ? c.name : '')}</div></div></div>
+      <div class="tiles"><div class="tile t1"><span class="ti">📅</span><span>মোট ক্লাস</span><b>${bn(ma.p + ma.a + ma.l)}</b></div><div class="tile t2"><span class="ti">✅</span><span>উপস্থিত</span><b>${bn(ma.p)}</b></div>
+        <div class="tile t3"><span class="ti">🚫</span><span>অনুপস্থিত</span><b>${bn(ma.a)}</b></div><div class="tile t4"><span class="ti">％</span><span>উপস্থিতির হার</span><b>${ma.pct == null ? '—' : bn(ma.pct) + '%'}</b></div></div>
+      <div class="strip">এই মাসের ফি সংক্রান্ত তথ্য</div>
+      <div class="card"><div class="row between" style="text-align:center;flex-wrap:nowrap"><div style="flex:1"><div class="sm muted">মোট ফি</div><b style="font-size:1.15rem">${money(tot)}</b></div><div style="flex:1"><div class="sm muted">পরিশোধিত</div><b style="font-size:1.15rem;color:var(--green)">${money(pd)}</b></div><div style="flex:1"><div class="sm muted">বাকি</div><b style="font-size:1.15rem;color:var(--red)">${money(d)}</b></div></div></div>
+      <div class="strip">দ্রুত অ্যাক্সেস</div>
+      ${qgrid([['c1', '🧑‍🎓', 'ছাত্র প্রোফাইল', 'ptab', 'prof'], ['c2', '✅', 'হাজিরা', 'ptab', 'att'], ['c3', '💳', 'ফি বিবরণ', 'ptab', 'fee'], ['c4', '🏆', 'ফলাফল', 'ptab', 'res'], ['c5', '📢', 'নোটিশ', 'ptab', 'not'], ['c6', '📞', 'যোগাযোগ', 'ptab', 'contact'], ['c5', '📚', 'হোমওয়ার্ক', 'ptab', 'hw'], ['c1', '📨', 'ছুটির আবেদন', 'ptab', 'lv'], ['c2', '💰', 'পেমেন্ট করুন', 'pay-new']])}
+      ${uh ? `<div class="card" style="background:var(--info-soft)"><div class="row" style="flex-wrap:nowrap;gap:12px"><div style="font-size:1.7rem">🌙</div><div><b style="color:var(--brand)">মাদ্রাসা বন্ধ থাকবে</b><div class="sm">${fmtDate(uh.from)}${uh.to !== uh.from ? ' থেকে ' + fmtDate(uh.to) : ''} · ${esc(uh.reason)}</div></div></div></div>` : ''}
+      ${verseCard()}`;
+  } else {
+    head = sub;
+    if (t === 'prof') {
+      body = `<div class="card" style="text-align:center"><div class="pic big">${esc(initial(s.name))}</div><h2 style="margin-top:8px">${esc(s.name)}</h2>
+        <div style="margin-top:6px;text-align:left;max-width:300px;margin-inline:auto">${kv('আইডি', 'ST' + String(s.roll).padStart(3, '0').replace(/\d/g, d => BD[d]))}${kv('রোল', bnn(s.roll))}${kv('শ্রেণী', esc(c ? c.name : ''))}</div></div>
+        <div class="strip">ব্যক্তিগত তথ্য</div><div class="card" style="padding:6px 0">${kv('ভর্তির তারিখ', s.admDate ? fmtDate(s.admDate) : '—')}${kv('মাসিক ফি', money(s.fee))}${kv('ঠিকানা', esc(s.addr || '—'))}</div>
+        <div class="strip">অভিভাবকের তথ্য</div><div class="card" style="padding:6px 0">${kv('পিতার নাম', esc(s.father || '—'))}${kv('মোবাইল', esc(bnd(s.phone)))}</div>
+        <button class="btn block" data-act="stu-view" data-id="${s.id}">ℹ️ সম্পূর্ণ তথ্য দেখুন</button>
+        ${kids.length > 1 ? `<div class="strip">আমার সন্তানেরা</div><div class="chips">${kids.map(k => `<button class="chip ${k.id === s.id ? 'on' : ''}" data-act="child" data-id="${k.id}">${esc(k.name.split(' ')[0])}</button>`).join('')}</div>` : ''}`;
+    } else if (t === 'att') {
+      const m = ui.pmonth, a = monthAtt(s.id, s.classId, m), [y, mo] = m.split('-').map(Number), first = new Date(y, mo - 1, 1).getDay(), n = new Date(y, mo, 0).getDate();
+      let cells = WD.map(w => `<div class="h">${w}</div>`).join('') + '<div></div>'.repeat(first);
+      for (let dd = 1; dd <= n; dd++) { const ds = m + '-' + pad(dd), v = a.days[ds], hh = !v && holidayFor(s.classId, ds); cells += `<div class="d ${v || ''} ${hh ? 'hol' : ''} ${ds === TODAY ? 'today' : ''}" ${hh ? `title="${esc(hh.reason)}"` : ''}>${bnn(dd)}</div>`; }
+      body = `${childHead(s)}<div class="card"><div class="row between" style="margin-bottom:12px;flex-wrap:nowrap"><button class="btn ghost sm" data-act="pm" data-d="-1" aria-label="আগের মাস">‹</button><h3>${fmtYM(m)}</h3><button class="btn ghost sm" data-act="pm" data-d="1" aria-label="পরের মাস" ${m >= YM ? 'disabled' : ''}>›</button></div><div class="cal">${cells}</div>
+        <div class="row sm" style="margin-top:14px;gap:12px"><span><i class="k" style="background:var(--green)"></i>উপস্থিত</span><span><i class="k" style="background:var(--red)"></i>অনুপস্থিত</span><span><i class="k" style="background:var(--orange)"></i>ছুটি</span><span><i class="k" style="background:var(--brand)"></i>বন্ধ</span></div></div>
+        <div class="card" style="background:var(--info-soft)"><div class="row between" style="font-weight:700"><span>মোট ক্লাস:</span><span>${bn(a.p + a.a + a.l)}</span></div><div class="row between" style="font-weight:700;color:var(--green)"><span>উপস্থিত:</span><span>${bn(a.p)}</span></div><div class="row between" style="font-weight:700;color:var(--red)"><span>অনুপস্থিত:</span><span>${bn(a.a)}</span></div></div>`;
+    } else if (t === 'fee') {
+      const ms = []; for (let k = 0; k < 6; k++) ms.push(shiftYM(YM, -k)); const hist = core.feeLog.filter(f => f.sid === s.id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+      const pend = core.payReq.filter(p => p.sid === s.id && p.status === 'pending'), pay = core.madrasa.pay || {};
+      body = `${childHead(s)}<div class="tabs2"><button class="${ui.ftab !== 'h' ? 'on' : ''}" data-act="ftab" data-t="m">মাসিক ফি</button><button class="${ui.ftab === 'h' ? 'on' : ''}" data-act="ftab" data-t="h">পেমেন্ট ইতিহাস</button></div>`;
+      if (ui.ftab === 'h') body += hist.length ? `<div class="card" style="padding:4px 14px"><div class="list">${hist.map(f => `<div class="item"><div class="nic ok">✅</div><div class="grow"><b>${esc(feeLabel(f.month))}</b><span class="sm muted">তারিখ: ${fmtDate(f.date)}</span></div><div style="text-align:right"><b>${money(f.amount)}</b><br><button class="linkbtn sm" data-act="receipt" data-id="${f.id}">রসিদ</button></div></div>`).join('')}</div></div>` : `<div class="card">${empty('🧾', 'এখনও কোনো পেমেন্ট নেই')}</div>`;
+      else {
+        const d = due(s, YM), tot = feeOf(s, YM);
+        body += `<div class="feebox">এই মাসের ফি<b>${money(tot)}</b></div><div class="card" style="padding:6px 14px"><div class="item"><span style="color:var(--green)">✔</span><div class="grow">পরিশোধিত</div><b style="color:var(--green)">${money(paid(s.id, YM))}</b></div><div class="item"><span style="color:var(--red)">⏱</span><div class="grow">বাকি</div><b style="color:var(--red)">${money(d)}</b></div></div>
+        ${pend.length ? `<div class="banner">⏳ ${bn(pend.length)}টি পেমেন্ট মাদ্রাসার যাচাইয়ের অপেক্ষায় আছে</div>` : ''}
+        <button class="btn block" data-act="pay-new">💳 পেমেন্ট করুন</button>
+        <div class="strip">দ্রুত পেমেন্ট পদ্ধতি</div><div class="paym">${PAYM.map(p => `<button type="button" data-act="pay-new"><em>${p[1]}</em>${p[0]}<span class="sm muted">${pay[p[2]] ? esc(bnd(pay[p[2]])) : ''}</span></button>`).join('')}</div>
+        <div class="strip">পূর্বের মাসসমূহ</div><div class="card" style="padding:4px 14px"><div class="list">${ms.slice(1).map(m => { const dm = due(s, m); return `<div class="item"><div class="grow"><b>${fmtYM(m)}</b><span class="sm muted">জমা ${money(paid(s.id, m))}${feeOf(s, m) === 0 ? ' · ভর্তির আগে' : ''}</span></div>${dm === 0 ? '<span class="badge ok">✓ পরিশোধিত</span>' : `<span class="badge bad">বাকি ${money(dm)}</span>`}</div>`; }).join('')}</div></div>
+        ${examFees(s).length ? `<div class="strip">পরীক্ষার ফি</div><div class="card" style="padding:4px 14px"><div class="list">${examFees(s).map(e => { const de = due(s, 'x:' + e.id); return `<div class="item"><div class="grow"><b>${esc(e.name)}</b><span class="sm muted">ফি ${money(e.fee)}</span></div>${de === 0 ? '<span class="badge ok">✓ পরিশোধিত</span>' : `<span class="badge bad">বাকি ${money(de)}</span>`}</div>`; }).join('')}</div></div>` : ''}`;
+      }
+    } else if (t === 'res') {
+      const exams = core.exams.filter(e => e.published && e.classId === s.classId && e.marks[s.id]).sort((a, b) => b.date.localeCompare(a.date));
+      if (!exams.length) body = `${childHead(s)}<div class="card">${empty('📝', 'এখনও কোনো ফলাফল প্রকাশিত হয়নি')}</div>`;
+      else { if (!ui.pexam || !exams.some(e => e.id === ui.pexam)) ui.pexam = exams[0].id; const ex = exams.find(e => e.id === ui.pexam), rows = examRows(ex), r = rows.find(x => x.sid === s.id);
+        body = `${childHead(s)}<div class="sel"><select data-chg="pexam" aria-label="পরীক্ষা">${exams.map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></div>
+        <div class="tablewrap"><table><thead><tr><th>বিষয়</th><th>নম্বর</th><th>গ্রেড</th></tr></thead><tbody>${ex.subjects.map((sub, j) => { const v = Number(ex.marks[s.id][j]) || 0, g = gradeOf(v / sub.full * 100, ex.classId); return `<tr><td class="name"><b>${esc(sub.n)}</b></td><td class="num">${bn(v)}/${bn(sub.full)}</td><td><b style="color:${g[1] === 0 ? 'var(--red)' : 'var(--ink)'}">${g[0]}</b></td></tr>`; }).join('')}</tbody></table></div>
+        <div class="sumbox">মোট নম্বর: ${bn(r.total)}/${bn(r.full)}<br>জিপিএ: ${r.gpa.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<br>অবস্থান: ${bn(r.rank)}য়${r.fail ? ' · অকৃতকার্য' : ''}</div>
+        <div class="card" style="padding:10px 14px"><p class="sm muted" style="margin-bottom:4px">গ্রেড স্কেল (${kindOf(ex.classId) === 'school' ? 'স্কুল' : 'মাদ্রাসা'})</p><div class="sm" style="display:flex;flex-wrap:wrap;gap:6px">${scaleRanges(ex.classId).map(g => `<span class="badge info">${bn(g.from)}–${bn(g.to)}: ${esc(g.label)}</span>`).join('')}</div></div>
+        ${!r.fail ? `<div class="congrats">🏆 অভিনন্দন! ⭐</div>` : `<div class="card flat" style="text-align:center">হতাশ হবেন না, আগামীতে আরও ভালো করবে ইনশাআল্লাহ।</div>`}`; }
+    } else if (t === 'noti') {
+      const items = notifFor(s), prev = ui.notiPrev || new Set();
+      body = items.length ? items.map(x => `<div class="card row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><div class="nic ${x.tone}">${x.icon}</div><div style="min-width:0;flex:1"><div class="row between" style="flex-wrap:nowrap"><b>${esc(x.title)}</b>${prev.has(x.key) ? '' : '<span class="badge bad">নতুন</span>'}</div><p class="sm" style="overflow-wrap:anywhere">${esc(x.body)}</p><span class="sm muted">${fmtDate(x.date)}</span></div></div>`).join('')
+        : `<div class="card">${empty('🔔', 'কোনো নতুন বার্তা নেই। সন্তান অনুপস্থিত থাকলে এখানে জানানো হবে।')}</div>`;
+    } else if (t === 'not') {
+      const ns = core.notices.filter(n => !n.classId || n.classId === s.classId).sort((a, b) => b.date.localeCompare(a.date));
+      body = ns.length ? ns.map(n => `<div class="card"><div class="row between"><h3>${esc(n.title)}</h3><span class="badge">${fmtDate(n.date)}</span></div><p style="margin-top:8px;overflow-wrap:anywhere">${esc(n.body)}</p></div>`).join('') : `<div class="card">${empty('📢', 'কোনো নোটিশ নেই')}</div>`;
+    } else if (t === 'hw') {
+      const hs = core.homework.filter(h => h.classId === s.classId).sort((a, b) => b.date.localeCompare(a.date));
+      body = hs.length ? hs.map(h => `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(h.title)}</h3><p class="sm muted">${esc(h.sub || '')} · দেওয়া হয়েছে ${fmtDate(h.date)}</p></div><span class="badge ${h.due < TODAY ? 'bad' : 'warn'}">জমা: ${fmtDate(h.due)}</span></div><p style="margin-top:8px;overflow-wrap:anywhere">${esc(h.body)}</p></div>`).join('') : `<div class="card">${empty('📚', 'কোনো হোমওয়ার্ক নেই')}</div>`;
+    } else if (t === 'lv') {
+      const ls = core.leaves.filter(l => l.sid === s.id).sort((a, b) => b.date.localeCompare(a.date));
+      body = `<button class="btn block" data-act="lv-new">＋ নতুন ছুটির আবেদন</button>${ls.length ? ls.map(l => { const st = LV[l.status] || LV.pending; return `<div class="card"><div class="row between"><b>${fmtDate(l.from)}${l.to !== l.from ? ' — ' + fmtDate(l.to) : ''}</b><span class="badge ${st[1]}">${st[0]}</span></div><p class="sm" style="margin-top:6px;overflow-wrap:anywhere">${esc(l.reason)}</p></div>`; }).join('') : `<div class="card">${empty('📨', 'কোনো আবেদন নেই')}</div>`}`;
+    } else if (t === 'contact') {
+      const tc = core.teachers.find(x => x.classId === s.classId && x.role !== 'sub'), M = core.madrasa;
+      body = `<div class="card"><h3>${esc(M.name)}</h3><div style="margin-top:8px">${M.addr ? `<div class="fac"><span>📍</span>${esc(M.addr)}</div>` : ''}${M.phone ? `<div class="fac"><span>📞</span><b class="num">${esc(bnd(M.phone))}</b></div>` : ''}${M.email ? `<div class="fac"><span>✉️</span>${esc(M.email)}</div>` : ''}</div></div>
+        ${tc ? `<div class="strip">শ্রেণী শিক্ষক</div><div class="card row" style="flex-wrap:nowrap;gap:12px"><div class="avatar gold">${esc(initial(tc.name))}</div><div><b>${esc(tc.name)}</b><div class="sm muted">📞 ${esc(bnd(tc.phone))}</div></div></div>` : ''}`;
+    } else { /* more */
+      body = `<div class="card" style="padding:4px 14px"><div class="list">${[['📚', 'হোমওয়ার্ক', 'ptab', 'hw'], ['📨', 'ছুটির আবেদন', 'ptab', 'lv'], ['📢', 'নোটিশ বোর্ড', 'ptab', 'not'], ['🏆', 'পরীক্ষার ফলাফল', 'ptab', 'res'], ['📅', 'হাজিরা', 'ptab', 'att'], ['📞', 'যোগাযোগ', 'ptab', 'contact'], ['🏛️', 'প্রতিষ্ঠানের তথ্য', 'pub-open'], ...(gPassOn() ? [['🔑', 'পাসওয়ার্ড বদল', 'pw-me']] : []), ['🌓', 'দিন / রাতের থিম', 'theme'], ['🚪', 'লগআউট', 'logout']]
+        .map(x => `<button class="item" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;font-weight:600" data-act="${x[2]}" ${x[3] ? `data-t="${x[3]}"` : ''}><span style="font-size:1.4rem">${x[0]}</span><span class="grow">${x[1]}</span><span class="muted">›</span></button>`).join('')}</div></div>`;
+    }
+  }
+  const nav = bnav(PNAV.map(x => x[0] === 'noti' ? [...x, unread] : x), ['home', 'prof', 'noti', 'more'].includes(t) ? t : 'more', 'ptab');
+  return `<div class="app">${head}<div class="page anim" id="pbody">${body}</div>${nav}</div>`;
+}
+
+</script>
+<script>/* ---------- সবার জন্য খোলা ওয়েবসাইট: পরিচিতি, ভর্তির আবেদন, যোগাযোগ ---------- */
+const PUB_DEFAULT = {
+  name: 'মাদ্রাসা',
+  tagline: 'ইলম, আমল ও আখলাকের সমন্বয়ে আদর্শ মানুষ গড়ার প্রতিষ্ঠান',
+  about: 'কুরআন ও সুন্নাহর আলোকে দীনি শিক্ষার পাশাপাশি প্রয়োজনীয় সাধারণ বিষয়েও পাঠদান করা হয়। অভিজ্ঞ শিক্ষকদের তত্ত্বাবধানে প্রতিটি ছাত্রের প্রতি আলাদা যত্ন নেওয়া হয়।',
+  facilities: 'অভিজ্ঞ ও আন্তরিক শিক্ষকমণ্ডলী\nপ্রতিদিনের হাজিরা ও ফলাফলের তথ্য অভিভাবকের অ্যাপে\nপরিচ্ছন্ন ও নিরাপদ পরিবেশ\nনিয়মিত অভিভাবক সভা',
+  admNote: 'আবেদন জমার পর মাদ্রাসা থেকে আপনার সাথে যোগাযোগ করা হবে।'
+};
+const pv = k => (core && core.madrasa && core.madrasa[k]) || PUB_DEFAULT[k] || '';
+const DAILY = [
+  { ar: 'رَبِّ زِدْنِي عِلْمًا', bn: 'হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।', ref: 'সূরা ত্বহা ২০:১১৪' },
+  { ar: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', bn: 'নিশ্চয়ই কষ্টের সাথেই স্বস্তি আছে।', ref: 'সূরা ইনশিরাহ ৯৪:৬' },
+  { ar: 'هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ', bn: 'যারা জানে আর যারা জানে না, তারা কি সমান?', ref: 'সূরা যুমার ৩৯:৯' },
+  { ar: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', bn: 'তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং অন্যকে শেখায়।', ref: 'সহীহ বুখারী ৫০২৭' },
+  { ar: 'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ', bn: 'যে ব্যক্তি জ্ঞান অর্জনের পথে চলে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।', ref: 'সহীহ মুসলিম ২৬৯৯' },
+  { ar: 'أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ', bn: 'আল্লাহর কাছে সবচেয়ে প্রিয় আমল সেটি, যা নিয়মিত করা হয়, যদিও তা অল্প।', ref: 'সহীহ বুখারী ৬৪৬৪' },
+  { ar: 'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ', bn: 'নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।', ref: 'সূরা বাকারা ২:১৫৩' }
+];
+function dailyVerse() { const d = Math.floor((NOW - new Date(NOW.getFullYear(), 0, 0)) / 864e5); return DAILY[d % DAILY.length]; }
+function verseCard() { const v = dailyVerse(); return `<div class="verse"><span class="vl">আজকের আয়াত ও হাদীস</span><div class="ar">${v.ar}</div><p>${esc(v.bn)}</p><span class="sm muted">${esc(v.ref)}</span></div>`; }
+function hijriToday() { try { return new Intl.DateTimeFormat('bn-BD-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(NOW); } catch (e) { return ''; } }
+function dateStrip() { const h = hijriToday(); return `<div class="datestrip"><span>📅 ${bn(NOW.getDate())} ${MONTHS[NOW.getMonth()]} ${bnn(NOW.getFullYear())}</span>${h ? `<span>🌙 ${esc(h)} হিজরি (আনুমানিক)</span>` : ''}</div>`; }
+
+const SCENE = `<svg class="scene" viewBox="0 0 360 190" role="img" aria-label="মাদ্রাসার ছবি"><defs><linearGradient id="gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f6df0"/><stop offset="1" stop-color="#1847d4"/></linearGradient></defs>
+  <ellipse cx="180" cy="176" rx="170" ry="12" fill="#1f9d3e" opacity=".25"/>
+  <g fill="#7fb7ff"><rect x="40" y="70" width="14" height="100" rx="3"/><path d="M47 40l9 30H38z"/><rect x="306" y="70" width="14" height="100" rx="3"/><path d="M313 40l9 30h-18z"/></g>
+  <rect x="62" y="104" width="236" height="66" rx="4" fill="#fff" stroke="#9dbdf2"/><path d="M130 104c0-34 22-52 50-52s50 18 50 52z" fill="url(#gd)"/><rect x="176" y="34" width="8" height="20" fill="#f5c33b"/><circle cx="180" cy="32" r="5" fill="#f5c33b"/>
+  <g fill="#cfe0ff" stroke="#9dbdf2"><rect x="76" y="116" width="20" height="38" rx="10"/><rect x="108" y="116" width="20" height="38" rx="10"/><rect x="232" y="116" width="20" height="38" rx="10"/><rect x="264" y="116" width="20" height="38" rx="10"/></g>
+  <rect x="160" y="124" width="40" height="46" rx="20" fill="#1847d4"/><g fill="#1f9d3e"><circle cx="18" cy="150" r="20"/><rect x="16" y="150" width="4" height="22" fill="#6b4a1f"/><circle cx="342" cy="150" r="20"/><rect x="340" y="150" width="4" height="22" fill="#6b4a1f"/></g></svg>`;
+const FAMILY = `<svg viewBox="0 0 240 150" width="230" role="img" aria-label="অভিভাবক ও সন্তান"><circle cx="70" cy="40" r="20" fill="#f1c7a0"/><path d="M50 36c4-14 36-14 40 0-8-5-32-5-40 0z" fill="#2b2b2b"/><path d="M36 148c0-34 14-82 34-82s34 48 34 82z" fill="#2f6df0"/>
+  <circle cx="168" cy="44" r="20" fill="#f1c7a0"/><path d="M144 46c0-26 48-26 48 0 0 14-4 20-4 30-10 8-30 8-40 0 0-10-4-16-4-30z" fill="#ec5aa5"/><circle cx="168" cy="46" r="14" fill="#f1c7a0"/><path d="M134 148c0-30 12-70 34-70s34 40 34 70z" fill="#ec5aa5"/>
+  <circle cx="120" cy="92" r="16" fill="#f1c7a0"/><path d="M104 90c2-14 30-14 32 0-8-4-24-4-32 0z" fill="#2b2b2b"/><path d="M92 148c0-24 10-42 28-42s28 18 28 42z" fill="#fff" stroke="#c7d6f5"/><path d="M110 108l10 12 10-12" fill="#1847d4"/></svg>`;
+function pubShell(title, back, content) { return `<div class="app nonav">${bar(title, back)}<div class="page anim">${demoBanner()}${content}</div></div>`; }
+const APP = window.APP_MODE || 'full';
+function viewStaffHome() {
+  const nm = pv('name');
+  return `<div class="app nonav"><div class="land"><div class="row between" style="width:100%;flex-wrap:nowrap"><span class="note-pill">🛡️ কর্মী প্যানেল</span>${themeBtn().replace('class="', 'class="').toString()}</div>
+    ${emblem()}<h1>${esc(nm)}</h1><p class="tag">অ্যাডমিন, সাব-অ্যাডমিন ও শিক্ষকদের জন্য</p>
+    ${(core && core.madrasa.photo) ? `<img class="schoolphoto" src="${esc(core.madrasa.photo)}" alt="">` : SCENE}
+    <div class="cta" style="background:linear-gradient(180deg,#1847d4,#0f2f9e);margin:-1px -22px -22px;width:calc(100% + 44px);padding:18px 22px 28px;color:#fff">
+      <button class="btn pill block ghost" data-act="go-admin">🛡️ অ্যাডমিন লগইন</button>
+      <button class="btn pill block ghost" data-act="login-teacher">👨‍🏫 শিক্ষক / সাব-অ্যাডমিন লগইন</button></div></div></div>`;
+}
+function viewHome() {
+  if (APP === 'admin' && !(ui.pub && ui.pub !== 'home')) return viewStaffHome();
+  if (ui.pub && ui.pub !== 'home') return viewPubSub();
+  const name = pv('name'), words = name.split(' '), a = words.length > 1 ? words.slice(0, -1).join(' ') : name, b = words.length > 1 ? words[words.length - 1] : '';
+  const open = core ? core.madrasa.admOpen !== false : true;
+  return `<div class="app nonav"><div class="land">
+    <div class="row between" style="width:100%;flex-wrap:nowrap"><span class="note-pill">${store.mode === 'public' ? 'সাইন-ইন প্রয়োজন' : '🌙 ' + esc(hijriToday())}</span>${themeBtn().replace('class="ab"', 'class="ab" style="background:var(--surface2);color:var(--brand)"')}</div>
+    ${emblem()}<h1>${esc(a)}${b ? `<em>${esc(b)}</em>` : ''}</h1><p class="tag">${esc(pv('tagline'))}</p>${open && core ? `<span class="note-pill">✨ ভর্তি চলছে${core.madrasa.admSession ? ' · ' + esc(core.madrasa.admSession) : ''}</span>` : ''}
+    ${(core && core.madrasa.photo) ? `<img class="schoolphoto" src="${esc(core.madrasa.photo)}" alt="${esc(name)} এর ছবি">` : SCENE}<svg class="wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C80 0 140 60 220 36S340 6 400 30V60H0z" fill="#1847d4"/><path d="M0 40C90 14 150 62 230 44S340 18 400 40V60H0z" fill="#1f9d3e" opacity=".85"/></svg>
+    <div class="cta" style="background:linear-gradient(180deg,#1847d4,#0f2f9e);margin:-1px -22px -22px;width:calc(100% + 44px);padding:6px 22px 24px;color:#fff">
+      ${store.mode === 'public' ? `<div class="banner">সম্পূর্ণ তথ্য ও লগইনের জন্য Claude-এ সাইন-ইন করে পেজটি খুলুন।</div>` : ''}${store.mode === 'demo' ? `<div class="banner">ডেমো মোড: তথ্য শুধু এই ডিভাইসে থাকে।</div>` : ''}
+      <p style="font-weight:700;font-size:1.05rem">সুশিক্ষায় গড়ি সুন্দর ভবিষ্যৎ</p>
+      <button class="btn pill block ghost" data-act="login-parent">👨‍👩‍👦 অভিভাবক লগইন</button>
+      <button class="btn pill block ghost" data-act="pub" data-t="menu">প্রতিষ্ঠানের তথ্য দেখুন ›</button>
+      ${APP === 'full' ? `<div class="row" style="justify-content:center;gap:18px;font-size:.84rem"><button class="linkbtn" style="color:#cfe0ff" data-act="login-teacher">শিক্ষক / সাব-অ্যাডমিন</button>${store.admin ? '<button class="linkbtn" style="color:#cfe0ff" data-act="go-admin">অ্যাডমিন প্যানেল</button>' : ''}</div>` : ''}</div></div></div></div>`;
+}
+function viewPubSub() {
+  const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean), name = pv('name');
+  const classes = core ? core.classes : [], open = core ? core.madrasa.admOpen !== false : true, M = core ? core.madrasa : {};
+  const notices = core ? core.notices.filter(n => !n.classId).sort((a, b) => b.date.localeCompare(a.date)) : [];
+  const t = ui.pub;
+  if (t === 'menu') return pubShell(esc(name), 'pub', `
+    ${dateStrip()}
+    ${notices.length ? `<div class="ticker" aria-label="নোটিশ"><span class="tk">📢</span><div class="tkwrap"><div class="tkrun">${notices.slice(0, 6).concat(notices.slice(0, 6)).map(n => `<span>${esc(n.title)}</span>`).join('')}</div></div></div>` : ''}
+    ${qgrid([['c1', '🏛️', 'প্রতিষ্ঠানের পরিচিতি', 'pub', 'about'], ['c2', '📋', 'ভর্তি তথ্য ও আবেদন', 'pub', 'adm'], ['c3', '🔔', 'নোটিশ', 'pub', 'notice'], ['c5', '📚', 'বিভাগসমূহ', 'pub', 'depts'], ['c4', '🕌', 'সুবিধা ও রুটিন', 'pub', 'fac'], ['c6', '📞', 'যোগাযোগ', 'pub', 'contact']])}
+    ${core ? `<div class="tiles">${[['t1', '🧒', 'জন ছাত্র', core.students.length], ['t2', '👨‍🏫', 'জন শিক্ষক', core.teachers.length], ['t4', '🏫', 'টি বিভাগ', classes.length], ['t5', '🕌', 'সালে প্রতিষ্ঠিত', M.est ? bnn(Number(normDigits(M.est)) || '') : '—']].map(x => `<div class="tile ${x[0]}"><span class="ti">${x[1]}</span><b>${typeof x[3] === 'number' ? bn(x[3]) : x[3]}</b><span>${x[2]}</span></div>`).join('')}</div>` : ''}
+    ${verseCard()}
+    <button class="btn pill block" data-act="login-parent">👨‍👩‍👦 অভিভাবক লগইন</button>`);
+  if (t === 'about') return pubShell('আমাদের পরিচিতি', 'pub-menu', `<div class="card"><h2 style="color:var(--brand)">${esc(name)}</h2><p class="lead" style="margin-top:8px">${esc(pv('about'))}</p></div>${M.est ? `<div class="card flat"><b>প্রতিষ্ঠা:</b> ${bnn(Number(normDigits(M.est)) || '')} সাল</div>` : ''}${verseCard()}`);
+  if (t === 'depts') return pubShell('বিভাগসমূহ', 'pub-menu', classes.length ? `<div class="card" style="padding:4px 14px"><div class="list">${classes.map(c => { const tc = core.teachers.find(x => x.classId === c.id && x.role !== 'sub'); return `<div class="item"><div class="avatar">🏫</div><div class="grow"><b>${esc(c.name)}</b>${tc ? `<span class="sm muted">শ্রেণী শিক্ষক: ${esc(tc.name)}</span>` : ''}</div><span class="badge info">${bn(core.students.filter(s => s.classId === c.id).length)} জন</span></div>`; }).join('')}</div></div>` : `<div class="card">${empty('🏫', 'বিভাগের তথ্য শীঘ্রই যোগ হবে')}</div>`);
+  if (t === 'fac') { const r = lines(M.routine); return pubShell('সুবিধা ও রুটিন', 'pub-menu', `<div class="strip">আমাদের বৈশিষ্ট্য</div><div class="card">${lines(pv('facilities')).map(f => `<div class="fac"><span>✅</span>${esc(f)}</div>`).join('')}</div>${r.length ? `<div class="strip">দৈনিক রুটিন</div><div class="card"><div class="timeline">${r.map(x => { const p = x.split('|'); return `<div class="tl"><b>${esc((p[0] || '').trim())}</b> — ${esc((p[1] || '').trim())}</div>`; }).join('')}</div></div>` : ''}`); }
+  if (t === 'notice') return pubShell('নোটিশ বোর্ড', 'pub-menu', notices.length ? notices.map(n => `<div class="card"><div class="row between"><h3>${esc(n.title)}</h3><span class="badge">${fmtDate(n.date)}</span></div><p style="margin-top:8px;overflow-wrap:anywhere">${esc(n.body)}</p></div>`).join('') : `<div class="card">${empty('📢', 'কোনো নোটিশ নেই')}</div>`);
+  if (t === 'contact') return pubShell('যোগাযোগ', 'pub-menu', `<div class="card"><div class="stack" style="gap:6px">${M.addr ? `<div class="fac"><span>📍</span>${esc(M.addr)}</div>` : ''}${M.phone ? `<div class="fac"><span>📞</span><b class="num">${esc(bnd(M.phone))}</b></div>` : ''}${M.email ? `<div class="fac"><span>✉️</span>${esc(M.email)}</div>` : ''}${!(M.addr || M.phone || M.email) ? '<p class="muted">যোগাযোগের তথ্য শীঘ্রই যোগ করা হবে।</p>' : ''}</div></div>`);
+  /* adm */
+  const faq = [['কীভাবে আবেদন করব?', 'নিচের ফর্মটি পূরণ করে জমা দিন। মাদ্রাসা থেকে আপনার সাথে যোগাযোগ করা হবে।'], ['ভর্তির পর অভিভাবক কী সুবিধা পাবেন?', 'মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে অ্যাপে ঢুকে সন্তানের হাজিরা, ফলাফল, ফি ও নোটিশ দেখা যাবে। সন্তান অনুপস্থিত থাকলে নোটিফিকেশনও আসবে।']];
+  return pubShell('ভর্তি তথ্য', 'pub-menu', `<div class="card"><div class="row between"><h3>ভর্তির আবেদন</h3><span class="badge ${open ? 'ok' : 'warn'}">${open ? 'ভর্তি চলছে' : 'ভর্তি বন্ধ'}</span></div>
+    ${open && M.admSession ? `<p class="sm" style="margin-top:6px"><b>${esc(M.admSession)}</b>${M.admDeadline ? ' · শেষ তারিখ ' + fmtDate(M.admDeadline) : ''}</p>` : ''}<p class="sm muted" style="margin:6px 0 14px">${esc(pv('admNote'))}</p>
+    ${open ? admForm() : `<div class="empty">🕌<br>এই মুহূর্তে ভর্তি বন্ধ আছে।</div>`}</div><div class="strip">প্রশ্ন ও উত্তর</div><div class="faq">${faq.map(f => `<details><summary>${esc(f[0])}</summary><p style="margin-top:6px">${esc(f[1])}</p></details>`).join('')}</div>`);
+}
+
+function admForm() {
+  const cl = core && core.classes.length ? `<div class="field"><label for="a_c">কোন বিভাগে ভর্তি হতে চান</label><select id="a_c">${core.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>`
+    : `<div class="field"><label for="a_c">কোন বিভাগে ভর্তি হতে চান</label><input id="a_c" placeholder="যেমন: হিফজ বিভাগ"></div>`;
+  return `<form id="admform" class="stack" style="gap:12px"><div class="grid g2">
+    <div class="field"><label for="a_n">ছাত্রের নাম *</label><input id="a_n" required></div><div class="field"><label for="a_dob">জন্ম তারিখ</label><input id="a_dob" type="date" max="${TODAY}"></div>
+    <div class="field"><label for="a_f">পিতার নাম *</label><input id="a_f" required></div><div class="field"><label for="a_m">মাতার নাম</label><input id="a_m"></div>
+    <div class="field"><label for="a_p">অভিভাবকের মোবাইল নম্বর *</label><input id="a_p" type="tel" inputmode="numeric" placeholder="০১৭XXXXXXXX" required></div>${cl}
+    <div class="field"><label for="a_prev">আগের পড়ার প্রতিষ্ঠান (থাকলে)</label><input id="a_prev"></div><div class="field"><label for="a_a">ঠিকানা *</label><input id="a_a" required></div></div>
+    <div class="field"><label for="a_note">আরও কিছু জানাতে চাইলে</label><textarea id="a_note"></textarea></div>
+    <button class="btn block" id="a_btn">আবেদন জমা দিন</button></form>`;
+}
+function admMessage(r) {
+  return `ভর্তির আবেদন\nছাত্র: ${r.name}\nপিতা: ${r.father}${r.mother ? '\nমাতা: ' + r.mother : ''}\nমোবাইল: ${r.phone}\nবিভাগ: ${r.wantName || ''}\nঠিকানা: ${r.addr}${r.dob ? '\nজন্ম তারিখ: ' + fmtDate(r.dob) : ''}${r.prev ? '\nআগের প্রতিষ্ঠান: ' + r.prev : ''}${r.note ? '\nমন্তব্য: ' + r.note : ''}`;
+}
+async function admWrite(rec) {
+  if (store.mode === 'demo') { const i = admissions.findIndex(x => x.id === rec.id); if (i >= 0) admissions[i] = rec; else admissions.push(rec); saveDemo(); return; }
+  await store.db.doc('admissions/' + rec.id).set(rec);
+}
+async function admDelete(id) {
+  if (store.mode === 'demo') { admissions = admissions.filter(x => x.id !== id); saveDemo(); return; }
+  await store.db.doc('admissions/' + id).delete();
+}
+async function submitAdmission() {
+  const v = k => $('#a_' + k).value.trim(), phone = normDigits(v('p'));
+  if (!v('n') || !v('f') || !v('a')) { toast('নাম, পিতার নাম ও ঠিকানা লিখুন'); return; }
+  if (normPhone(phone).length < 10) { toast('সঠিক মোবাইল নম্বর দিন'); return; }
+  const sel = $('#a_c'), classId = sel.tagName === 'SELECT' ? sel.value : '', wantName = sel.tagName === 'SELECT' ? (cls(classId) || {}).name : sel.value.trim();
+  const rec = { id: uid(), name: v('n'), father: v('f'), mother: v('m'), phone, dob: v('dob'), classId, wantName: wantName || '', prev: v('prev'), addr: v('a'), note: v('note'), date: TODAY, status: 'new', ts: Date.now() };
+  const btn = $('#a_btn'); btn.disabled = true;
+  const canTry = store.mode === 'demo' || (store.mode === 'db' && store.canWrite !== false);
+  try { if (!canTry) throw new Error('no-write'); await admWrite(rec);
+    openModal(`<div style="text-align:center"><div style="font-size:3rem">🎉</div><h3 style="font-size:1.2rem;margin:6px 0">আবেদন জমা হয়েছে</h3><p class="muted">আবেদন নম্বর <b>#${rec.id.slice(-6).toUpperCase()}</b>। মাদ্রাসা থেকে আপনার সাথে যোগাযোগ করা হবে।</p>
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="close">ঠিক আছে</button></div></div>`);
+    $('#admform').reset();
+  } catch (e) {
+    const msg = admMessage(rec), ph = core && core.madrasa.phone;
+    openModal(`<h3>অনলাইনে জমা দেওয়া যায়নি</h3><p class="sm muted" style="margin:6px 0 10px">এই ভিউতে আবেদন সরাসরি জমা নেওয়া যাচ্ছে না। নিচের বার্তাটি কপি করে ${ph ? 'মাদ্রাসার নম্বরে (<b>' + esc(bnd(ph)) + '</b>) ' : 'মাদ্রাসায় '}SMS বা হোয়াটসঅ্যাপে পাঠান।</p>
+      <textarea id="cpbox" readonly>${esc(msg)}</textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn gold" data-act="copy" data-text="${esc(msg)}">বার্তা কপি করুন</button><button class="btn ghost" data-act="close">বন্ধ</button></div>`);
+  }
+  btn.disabled = false;
+}
+
+</script>
+<script>/* ---------- শিক্ষকের অ্যাপ ---------- */
+/* শিক্ষক নিজের ক্লাসের ছাত্র, হাজিরা, ফি, পরীক্ষা ও নোটিশ সবই সামলাতে পারেন। অ্যাডমিনের ফাংশনই ক্লাস-সীমায় (scopeClass) ব্যবহার হয়। */
+const TTABS = [['att', '✅', 'হাজিরা'], ['stu', '🧒', 'ছাত্র'], ['fee', '💳', 'ফি'], ['exam', '📝', 'পরীক্ষা'], ['more', '☰', 'আরও']];
+const TSUBS = [['rep', '📊 রিপোর্ট'], ['not', '📢 নোটিশ'], ['hol', '🌙 ছুটি']];
+function viewTeacher() {
+  const T = curT(), CID = tcid(T), c = cls(CID); ui.cls = CID; ui.scls = CID;
+  const head = `<header class="appbar home"><div class="who"><div class="pic">👨‍🏫</div><div style="min-width:0"><b>${esc(T.name)}</b><span>${T.role === 'sub' ? 'সাব-অ্যাডমিন' : 'শ্রেণী শিক্ষক'}${c ? ' · ' + esc(c.name) : ''}</span></div></div><span></span><div class="acts">${themeBtn()}<button class="ab" data-act="pw-me" aria-label="পাসওয়ার্ড বদল">🔑</button><button class="ab" data-act="tlogout" aria-label="লগআউট">🚪</button></div></header>`;
+  if (!c) return `<div class="app nonav">${head}<div class="page"><div class="card">${empty('🏫', 'আপনার ক্লাসটি পাওয়া যায়নি। অ্যাডমিনের সাথে যোগাযোগ করুন।')}</div></div></div>`;
+  const list = core.students.filter(s => s.classId === CID).sort((a, b) => a.roll - b.roll);
+  const td = (att[YM] && att[YM][TODAY] && att[YM][TODAY][CID]) || {}, hol = holidayFor(CID, TODAY);
+  const pr = list.filter(s => td[s.id] === 'p').length, ab = list.filter(s => td[s.id] === 'a').length, lv = list.filter(s => td[s.id] === 'l').length;
+  const dueSum = list.reduce((a, s) => a + due(s, YM), 0);
+  const subSel = T.role === 'sub' ? `<div class="sel"><div class="pic">🏫</div><div style="flex:1"><select data-chg="subcls" aria-label="ক্লাস বেছে নিন">${core.classes.map(x => `<option value="${x.id}" ${x.id === CID ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><div class="sm muted">${bn(list.length)} জন ছাত্র</div></div></div>` : '';
+  const hero = `${subSel}${hol ? `<div class="card" style="background:var(--info-soft)">🌙 আজ মাদ্রাসা বন্ধ: <b>${esc(hol.reason)}</b></div>` : ''}<div class="tiles"><div class="tile t2"><span class="ti">✅</span><span>আজ উপস্থিত</span><b>${bn(pr)}</b></div><div class="tile t3"><span class="ti">🚫</span><span>অনুপস্থিত</span><b>${bn(ab)}</b></div><div class="tile t5"><span class="ti">🟠</span><span>ছুটি</span><b>${bn(lv)}</b></div><div class="tile t4"><span class="ti">💳</span><span>এ মাসে ফি বাকি</span><b style="font-size:1.1rem">${money(dueSum)}</b></div></div>`;
+  const warn = store.mode === 'db' && store.canWrite === false ? `<div class="banner">এই অ্যাকাউন্টে তথ্য সংরক্ষণের অনুমতি নেই। অ্যাডমিনকে বলুন Share মেনুতে আপনাকে Contributor করে দিতে।</div>` : '';
+  let body = '';
+  if (ui.tTab === 'att') body = aAtt();
+  else if (ui.tTab === 'stu') body = aStu();
+  else if (ui.tTab === 'fee') body = aFee();
+  else if (ui.tTab === 'exam') body = aExam();
+  else {
+    const chips = `<div class="chips">${TSUBS.map(x => `<button class="chip ${ui.tSub === x[0] ? 'on' : ''}" data-act="tsub" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+    if (ui.tSub === 'not') body = chips + aNot();
+    else if (ui.tSub === 'hw') body = chips + aHw();
+    else if (ui.tSub === 'lv') body = chips + aLv();
+    else if (ui.tSub === 'hol') {
+      const hs = core.holidays.filter(h => (h.classId === 'all' || h.classId === CID) && h.to >= TODAY).sort((a, b) => a.from.localeCompare(b.from));
+      body = chips + `<h2>আসন্ন ছুটি</h2><div class="hint">🌙 সাপ্তাহিক ছুটি: ${({ '5': 'শুক্রবার', '56': 'শুক্র ও শনিবার', '': 'নেই' })[core.madrasa.weekOff ?? '5']}</div>`
+        + (hs.length ? hs.map(h => `<div class="card"><h3>${esc(h.reason)}</h3><p class="sm muted">${fmtDate(h.from)}${h.to !== h.from ? ' — ' + fmtDate(h.to) : ''}</p><span class="badge ${h.classId === 'all' ? 'ok' : 'info'}" style="margin-top:8px">${h.classId === 'all' ? 'সব ক্লাস' : 'শুধু ' + esc(c.name)}</span></div>`).join('') : `<div class="card">${empty('🌙', 'কোনো আসন্ন ছুটি নেই')}</div>`);
+    } else { const m = ui.pmonth;
+      body = chips + `<div class="row between"><button class="btn ghost sm" data-act="pm" data-d="-1" aria-label="আগের মাস">‹</button><h3>${fmtYM(m)} — হাজিরা রিপোর্ট</h3><button class="btn ghost sm" data-act="pm" data-d="1" aria-label="পরের মাস" ${m >= YM ? 'disabled' : ''}>›</button></div>
+      ${list.length ? `<div class="tablewrap"><table><thead><tr><th>রোল</th><th>নাম</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>ছুটি</th><th>হার</th></tr></thead><tbody>${list.map(s => { const a = monthAtt(s.id, s.classId, m);
+        return `<tr><td>${bnn(s.roll)}</td><td class="name">${esc(s.name)}</td><td class="num">${bn(a.p)}</td><td class="num">${bn(a.a)}</td><td class="num">${bn(a.l)}</td><td>${a.pct == null ? '—' : `<span class="badge ${a.pct >= 80 ? 'ok' : a.pct >= 60 ? 'warn' : 'bad'}">${bn(a.pct)}%</span>`}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="card">${empty('🧒', 'এই ক্লাসে কোনো ছাত্র নেই')}</div>`}`; }
+  }
+  return `<div class="app">${head}<div class="page anim" id="tbody">${warn}${ui.tTab === 'att' ? hero : ''}${body}</div>${bnav(TTABS.map(x => [x[0], x[1], x[2]]), ui.tTab, 'ttab')}</div>`;
+}
+
+</script>
+<script>/* ---------- রেন্ডার ---------- */
+let lastKey = '', credsReady = false, adminPrompted = false;
+function render() {
+  if (core) { core.teachers = core.teachers || []; core.holidays = core.holidays || []; }
+  const key = ui.role + ui.lk + ui.pub + ui.ftab + ui.tab + ui.pTab + ui.tTab + ui.tSub + ui.exam + ui.fm + ui.lm + ui.pmonth + ui.child;
+  const y = window.scrollY, same = key === lastKey; lastKey = key;
+  let html;
+  if (ui.role === 'teacher' && core && curT()) html = viewTeacher();
+  else if (ui.role === 'parent' && ui.gok && ui.gok === normPhone(ui.phone)) html = viewParent(); else if (ui.role === 'admin' && store.admin && ui.aok && typeof viewAdmin === 'function') html = viewAdmin(); else if (ui.role === 'login') html = viewLogin(); else { if (ui.role !== 'home') ui.role = 'home'; html = viewHome(); }
+  const app = $('#app'); app.innerHTML = html;
+  if (same) { app.querySelectorAll('.anim').forEach(e => e.classList.remove('anim')); window.scrollTo(0, y); } else window.scrollTo(0, 0);
+  countUp();
+}
+
+/* ---------- অ্যাডমিন প্যানেল আলাদা কোড: admin/ ফোল্ডার, শুধু অ্যাডমিন খুললে লোড হয় ---------- */
+let adminLoading = null;
+function loadAdmin() {
+  if (typeof viewAdmin === 'function') return Promise.resolve();
+  if (adminLoading) return adminLoading;
+  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.body.appendChild(s); });
+  adminLoading = js('admin/admin.js').then(() => js('admin/actions.js'));
+  adminLoading.catch(() => { adminLoading = null; });
+  return adminLoading;
+}
+function openAdmin() {
+  if ((window.APP_MODE || 'full') === 'guardian') { toast('এই অ্যাপে অ্যাডমিন প্যানেল নেই'); return; }
+  if (!store.admin) { toast('এই লিংকে অ্যাডমিন অ্যাক্সেস নেই'); return; }
+  if (!core) { toast('একটু অপেক্ষা করুন, তথ্য লোড হচ্ছে'); return; }
+  if (!ui.aok) { openAdminLogin(); return; }
+  enterAdmin();
+}
+async function enterAdmin() {
+  try { await loadAdmin(); } catch (e) { toast('অ্যাডমিন প্যানেল লোড হয়নি, আবার চেষ্টা করুন'); return; }
+  ui.role = 'admin'; ui.tab = 'dash'; if (location.hash !== '#admin') location.hash = 'admin'; render();
+}
+window.addEventListener('hashchange', () => { if (location.hash === '#admin') openAdmin(); else if (ui.role === 'admin') { ui.role = 'home'; render(); } });
+
+/* ---------- ইভেন্ট ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b && b.classList.contains('btn')) { const r = document.createElement('span'); r.className = 'ripple'; const bb = b.getBoundingClientRect(), s = Math.max(bb.width, bb.height); r.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - bb.left - s / 2}px;top:${e.clientY - bb.top - s / 2}px`; b.appendChild(r); setTimeout(() => r.remove(), 600); }
+  const el = e.target.closest('[data-act]'); if (!el) return; const act = el.dataset.act;
+  if (act === 'veil') { if (e.target === el) closeModal(); return; }
+  const fn = A[act]; if (fn) fn(el);
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'admform') { e.preventDefault(); submitAdmission(); return; }
+  const id = e.target.id;
+  if (id === 'plogin') { e.preventDefault(); tryLogin('g'); }
+  else if (id === 'tlogin') { e.preventDefault(); tryLogin('t'); }
+  else if (id === 'alogin') { e.preventDefault(); tryLogin('a'); }
+  else if (id === 'asetup') { e.preventDefault(); trySetupAdmin(); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.chg; if (!k) return; const v = e.target.value;
+  if (k === 'child') ui.child = v; else if (k === 'pexam') ui.pexam = v; else if (k === 'photo' || k === 'logo') { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; (k === 'photo' ? resizeImage(f, 900, 'image/jpeg', .72) : resizeImage(f, 240, 'image/png')).then(u => { core.madrasa[k] = u; saveCore(); render(); toast(k === 'photo' ? 'প্রতিষ্ঠানের ছবি যোগ হয়েছে' : 'লোগো যোগ হয়েছে'); }).catch(() => toast('ছবি পড়া যায়নি, JPG বা PNG দিন')); return; } if (k === 'subcls') ui.subCls = v; else if (k === 'scls') ui.scls = v; else if (k === 'cls') ui.cls = v; else if (k === 'date') ui.date = v || TODAY; else if (k === 'fm') ui.fm = v; render();
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset.inp; if (!k) return;
+  if (k === 'q') { ui.q = e.target.value; $('#stuList').innerHTML = stuListHTML(); }
+  if (k === 'gq') { ui.gq = e.target.value; const pos = e.target.selectionStart; render(); const i = document.querySelector('[data-inp="gq"]'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }
+  if (k === 'mark') { const ex = core.exams.find(x => x.id === ui.exam), sid = e.target.dataset.sid, j = e.target.dataset.j, sub = ex.subjects[j];
+    let v = e.target.value; if (v !== '') { v = Math.max(0, Math.min(sub.full, Number(v))); if (Number(e.target.value) !== v) e.target.value = v; }
+    ex.marks[sid] = ex.marks[sid] || {}; ex.marks[sid][j] = v === '' ? '' : Number(v); updateMarkRow(sid); saveClass(ex.classId); }
+});
+
+const A = {
+  'go-admin': () => openAdmin(),
+  logout: logoutAll,
+  pub: el => { ui.pub = el.dataset.t || 'home'; render(); },
+  'pub-menu': () => { ui.pub = 'menu'; render(); },
+  'pub-open': () => { ui.pub = 'menu'; ui.role = 'home'; render(); },
+  phome: () => { ui.pTab = 'home'; render(); },
+  lback: () => { ui.role = 'home'; render(); },
+  ftab: el => { ui.ftab = el.dataset.t; render(); },
+  receipt: el => { const f = core.feeLog.find(x => x.id === el.dataset.id); if (f) showReceipt(f); },
+  forgot: openForgot,
+  'pw-me': () => { if (ui.role === 'parent') openPwChange(gKey(ui.phone)); else if (ui.role === 'teacher') openPwChange('t_' + ui.tid, curT()); else if (ui.role === 'admin') openPwChange('admin'); },
+  ptab: el => { ui.pTab = el.dataset.t; if (ui.pTab === 'noti') { ui.notiPrev = seenSet(); markAllSeen(myChildren()); } render(); },
+  theme: toggleTheme,
+  'login-parent': openParentLogin,
+  'login-teacher': openTeacherLogin,
+  goto: el => { const t = document.getElementById(el.dataset.t); if (t) t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); },
+  copy: el => copyText(el.dataset.text),
+  child: el => { ui.child = el.dataset.id; render(); },
+  pm: el => { const n = shiftYM(ui.pmonth, Number(el.dataset.d)); if (n <= YM) ui.pmonth = n; render(); },
+  close: closeModal,
+  ttab: el => { ui.tTab = el.dataset.t; ui.exam = null; render(); },
+  tsub: el => { ui.tSub = el.dataset.t; render(); },
+  tlogout: logoutAll,
+  'stu-add': () => stuForm(null),
+  'stu-edit': el => stuForm(stu(el.dataset.id)),
+  'stu-del': el => { const s = stu(el.dataset.id); askConfirm(`"${s.name}" কে তালিকা থেকে মুছে ফেলবেন?`, () => { core.students = core.students.filter(x => x.id !== s.id); delete core.feeRec[s.id]; saveClass(s.classId); render(); toast('মুছে ফেলা হয়েছে'); }); },
+  'stu-view': el => stuDetail(stu(el.dataset.id)),
+  'att-set': el => { if (holidayFor(ui.cls, ui.date)) { toast('এই দিন মাদ্রাসা বন্ধ'); return; } const m = ui.date.slice(0, 7); att[m] = att[m] || {}; att[m][ui.date] = att[m][ui.date] || {}; const d = att[m][ui.date][ui.cls] = att[m][ui.date][ui.cls] || {};
+    if (d[el.dataset.sid] === el.dataset.v) delete d[el.dataset.sid]; else d[el.dataset.sid] = el.dataset.v; saveAtt(m, ui.cls); render(); },
+  'att-all': () => { const m = ui.date.slice(0, 7); att[m] = att[m] || {}; att[m][ui.date] = att[m][ui.date] || {}; const d = att[m][ui.date][ui.cls] = {};
+    core.students.filter(s => s.classId === ui.cls).forEach(s => d[s.id] = 'p'); saveAtt(m, ui.cls); render(); toast('সবাইকে উপস্থিত করা হয়েছে'); },
+  'exam-add': () => examForm(null),
+  'exam-edit': el => examForm(core.exams.find(x => x.id === el.dataset.id)),
+  'exam-open': el => { ui.exam = el.dataset.id; render(); },
+  'exam-back': () => { ui.exam = null; render(); },
+  'exam-pub': el => { const ex = core.exams.find(x => x.id === el.dataset.id); ex.published = !ex.published; saveClass(ex.classId); render(); toast(ex.published ? 'অভিভাবকরা এখন ফলাফল দেখতে পাবেন' : 'ফলাফল লুকানো হয়েছে'); },
+  'exam-del': el => { const ex = core.exams.find(x => x.id === el.dataset.id); askConfirm(`"${ex.name}" মুছে ফেলবেন?`, () => { core.exams = core.exams.filter(x => x.id !== ex.id); saveClass(ex.classId); render(); }); },
+  'fee-pay': el => { const s = stu(el.dataset.sid), m = el.dataset.m || ui.fm, d = due(s, m);
+    openForm({ title: `${s.name} — ${feeLabel(m)}`, saveLabel: 'আদায় করুন', fields: [{ k: 'a', label: 'টাকার পরিমাণ', type: 'number', inputmode: 'numeric', val: d, req: 1 }],
+      save: v => { const amt = Math.round(Number(normDigits(v.a))); if (!(amt > 0)) { toast('সঠিক পরিমাণ লিখুন'); return false; }
+        const f = recordPay(s, m, amt); render(); setTimeout(() => showReceipt(f), 60); } }); },
+  'not-add': () => { const sc = scopeClass(); openForm({ title: 'নতুন নোটিশ', saveLabel: 'প্রকাশ করুন', fields: [{ k: 't', label: 'শিরোনাম', req: 1 }, { k: 'b', label: 'বিস্তারিত', type: 'textarea', req: 1 },
+      ...(sc ? [] : [{ k: 'c', label: 'কাদের জন্য', type: 'select', opts: [['', 'সব অভিভাবক'], ...core.classes.map(c => [c.id, c.name])] }])],
+    save: v => { const cid = sc || v.c || ''; core.notices.push({ id: uid(), date: TODAY, title: v.t, body: v.b, ...(cid ? { classId: cid } : {}) }); cid ? saveClass(cid) : saveCore(); render(); toast('নোটিশ প্রকাশিত হয়েছে'); } }); },
+  'not-del': el => { const n = core.notices.find(x => x.id === el.dataset.id); askConfirm('নোটিশটি মুছে ফেলবেন?', () => { core.notices = core.notices.filter(x => x.id !== n.id); n.classId ? saveClass(n.classId) : saveCore(); render(); }); },
+};
+const normDigits = s => String(s).replace(/[০-৯]/g, d => BD.indexOf(d));
+/* ---------- শুরু ---------- */
+function loadDemo() {
+  let saved = null; try { saved = JSON.parse(tget('madrasa-demo-v1')); } catch (e) {}
+  if (saved && saved.core) { core = saved.core; att = saved.att || {}; ledgerY = saved.ledgerY || {}; admissions = saved.admissions || []; creds = saved.creds || {}; }
+  else { const s = sampleData(); core = s.core; att = s.att; ledgerY = s.ledgerY; admissions = s.admissions; creds = s.creds; saveDemo(); }
+  store.coreLoaded = true; credsReady = true;
+}
+async function init() {
+  applyTheme(tget('madrasa-theme')); setTimeout(() => { const sp = $('#splash'); if (sp) sp.remove(); }, 1500);
+  render();
+  const [db, user] = await Promise.all([use('db'), use('user')]);
+  if (!db && window.claude && window.claude.use) { store.mode = 'public'; store.admin = false; render(); return; }
+  if (!db) { store.mode = 'demo'; store.admin = true; loadDemo(); render(); restoreSession(); if (location.hash === '#admin' && !ui.aok) openAdmin(); return; }
+  store.mode = 'db'; store.db = db;
+  store.admin = !!(user && await user.canEdit());
+  store.canWrite = user ? await user.can('data.write') : null;
+  const listen = (ref, key, fn) => ref.onSnapshot(s => { if (dirty[key] || busy[key]) return; fn(s); render(); }, e => { store.err = e && e.code; });
+  listen(db.doc('school/core'), 'core', s => { if (s.exists) applyBase(clone(s.data())); store.coreLoaded = true; });
+  db.collection('cred').onSnapshot(q => { const n = {}; q.docs.forEach(d => { n[d.id] = clone(d.data()); }); Object.keys(creds).forEach(k => { if (dirty['cred:' + k] || busy['cred:' + k]) n[k] = creds[k]; }); creds = n; credsReady = true; restoreSession(); render(); if (location.hash === '#admin' && !ui.aok && core && !adminPrompted) { adminPrompted = true; openAdmin(); } }, () => {});
+  db.collection('class').onSnapshot(q => { q.docs.forEach(d => { if (dirty['cls:' + d.id] || busy['cls:' + d.id]) return; applyClassDoc(d.id, clone(d.data() || {})); }); render(); }, () => {});
+  db.collection('att').onSnapshot(q => { q.docs.forEach(d => {
+    const i = d.id.indexOf('_'); if (i < 0) return; const m = d.id.slice(0, i), cid = d.id.slice(i + 1), k = 'att:' + m + '|' + cid;
+    if (dirty[k] || busy[k]) return;
+    const days = clone((d.data() || {}).days || {}); att[m] = att[m] || {};
+    Object.keys(att[m]).forEach(ds => { if (att[m][ds][cid] && !days[ds]) delete att[m][ds][cid]; });
+    Object.keys(days).forEach(ds => { att[m][ds] = att[m][ds] || {}; att[m][ds][cid] = days[ds]; }); }); render(); }, () => {});
+  if (store.admin) db.collection('admissions').onSnapshot(q => { admissions = q.docs.map(d => clone(d.data())); render(); }, () => {});
+  if (store.admin) db.collection('private').onSnapshot(q => { q.docs.forEach(d => { const y = d.id.replace(/^l/, ''); if (!dirty['led:' + y] && !busy['led:' + y]) ledgerY[y] = clone((d.data() || {}).items || []); }); render(); }, () => {});
+  render();
+  setTimeout(() => { if (!store.coreLoaded) toast('তথ্য আনতে একটু দেরি হচ্ছে…'); }, 10000);
+}
+init();
+
+</script>
+<script>/* হোমওয়ার্ক, ছুটির আবেদন, মোবাইল পেমেন্ট জানানো — শিক্ষক/অ্যাডমিন ও অভিভাবক উভয়ের ব্যবহার */
+function aHw() {
+  const sc = scopeClass(), list = core.homework.filter(h => !sc || h.classId === sc).sort((a, b) => b.date.localeCompare(a.date));
+  return `${aHead('হোমওয়ার্ক', `<button class="btn" data-act="hw-add">＋ নতুন</button>`)}
+  ${list.length ? list.map(h => `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(h.title)}</h3><p class="sm muted">${esc(h.sub || '')} · ${esc(cls(h.classId)?.name || '')}</p></div><span class="badge ${h.due < TODAY ? 'bad' : 'warn'}">জমা: ${fmtDate(h.due)}</span></div>
+    <p style="margin:8px 0;overflow-wrap:anywhere">${esc(h.body)}</p><button class="btn ghost sm" data-act="hw-del" data-id="${h.id}">মুছুন</button></div>`).join('') : `<div class="card">${empty('📚', 'কোনো হোমওয়ার্ক নেই। অভিভাবকরা অ্যাপে এখানকার হোমওয়ার্ক দেখবেন।')}</div>`}`;
+}
+const LV = { pending: ['অপেক্ষমাণ', 'warn'], approved: ['অনুমোদিত', 'ok'], rejected: ['বাতিল', 'bad'] };
+function aLv() {
+  const sc = scopeClass(), list = core.leaves.filter(l => !sc || l.classId === sc).sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || b.date.localeCompare(a.date));
+  return `${aHead('ছুটির আবেদন')}
+  ${list.length ? list.map(l => { const s = stu(l.sid); if (!s) return ''; const st = LV[l.status] || LV.pending;
+    return `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h3>${esc(s.name)}</h3><p class="sm muted">${esc(cls(l.classId)?.name || '')} · ${fmtDate(l.from)}${l.to !== l.from ? ' — ' + fmtDate(l.to) : ''}</p></div><span class="badge ${st[1]}">${st[0]}</span></div>
+    <p style="margin:8px 0;overflow-wrap:anywhere">${esc(l.reason)}</p>${l.status === 'pending' ? `<div class="row"><button class="btn gold sm" data-act="lv-ok" data-id="${l.id}">অনুমোদন</button><button class="btn ghost sm" data-act="lv-no" data-id="${l.id}">বাতিল</button></div>` : ''}</div>`; }).join('')
+    : `<div class="card">${empty('📨', 'কোনো ছুটির আবেদন নেই। অভিভাবকরা অ্যাপ থেকে আবেদন করতে পারবেন।')}</div>`}`;
+}
+const PAYM = [['বিকাশ', '🕊️', 'bkash'], ['নগদ', '🟠', 'nagad'], ['রকেট', '🚀', 'rocket']];
+function openPayForm(s) {
+  const opts = []; for (let k = 0; k < 6; k++) { const m = shiftYM(YM, -k), d = due(s, m); if (d > 0) opts.push([m, fmtYM(m) + ' — ' + money(d)]); }
+  examFees(s).forEach(e => { const d = due(s, 'x:' + e.id); if (d > 0) opts.push(['x:' + e.id, e.name + ' (পরীক্ষার ফি) — ' + money(d)]); });
+  if (!opts.length) { toast('আপনার কোনো ফি বাকি নেই 🎉'); return; }
+  const pay = core.madrasa.pay || {}, nums = PAYM.filter(p => pay[p[2]]).map(p => `${p[0]}: ${bnd(pay[p[2]])}`).join(' · ');
+  openForm({ title: '💳 পেমেন্ট জানান', saveLabel: 'জমা দিন', note: (nums ? 'টাকা পাঠান — ' + nums + '। ' : 'মাদ্রাসার মোবাইল নম্বরে টাকা পাঠিয়ে ') + 'এরপর নিচে TrxID লিখুন। মাদ্রাসা যাচাই করে গ্রহণ করলে ফি জমা হবে।', fields: [
+    { k: 'p', label: 'মাধ্যম', type: 'select', opts: PAYM.map(p => [p[0], p[0]]) }, { k: 'm', label: 'কোন ফি', type: 'select', opts: opts },
+    { k: 'a', label: 'টাকার পরিমাণ', type: 'number', inputmode: 'numeric', req: 1, val: due(s, opts[0][0]) }, { k: 't', label: 'ট্রানজেকশন আইডি (TrxID)', req: 1 }],
+    save: v => { const amt = Math.round(Number(normDigits(v.a))); if (!(amt > 0)) { toast('সঠিক পরিমাণ লিখুন'); return false; }
+      core.payReq.push({ id: uid(), sid: s.id, classId: s.classId, month: v.m, amount: amt, method: v.p, trx: v.t, date: TODAY, status: 'pending' }); saveClass(s.classId); render(); toast('জানানো হয়েছে, মাদ্রাসা যাচাই করবে'); } });
+}
+function openLeaveForm(s) {
+  openForm({ title: '📨 ছুটির আবেদন — ' + s.name.split(' ')[0], saveLabel: 'আবেদন পাঠান', fields: [{ k: 'f', label: 'শুরুর তারিখ', type: 'date', val: TODAY, req: 1 }, { k: 't', label: 'শেষ তারিখ (এক দিন হলে ফাঁকা)', type: 'date' }, { k: 'r', label: 'কারণ', type: 'textarea', req: 1 }],
+    save: v => { const to = v.t || v.f; if (to < v.f) { toast('শেষ তারিখ শুরুর আগে হতে পারে না'); return false; }
+      core.leaves.push({ id: uid(), sid: s.id, classId: s.classId, from: v.f, to, reason: v.r, date: TODAY, status: 'pending' }); saveClass(s.classId); render(); toast('আবেদন পাঠানো হয়েছে'); } });
+}
+Object.assign(A, {
+  'hw-add': () => { const sc = scopeClass(); openForm({ title: 'নতুন হোমওয়ার্ক', saveLabel: 'প্রকাশ করুন', fields: [{ k: 't', label: 'শিরোনাম', req: 1 }, { k: 's', label: 'বিষয়', ph: 'যেমন: আরবি' }, { k: 'b', label: 'বিস্তারিত', type: 'textarea', req: 1 },
+      { k: 'd', label: 'জমা দেওয়ার তারিখ', type: 'date', val: TODAY }, ...(sc ? [] : [{ k: 'c', label: 'ক্লাস', type: 'select', opts: core.classes.map(c => [c.id, c.name]) }])],
+    save: v => { const cid = sc || v.c; if (!cid) { toast('ক্লাস নির্বাচন করুন'); return false; } core.homework.push({ id: uid(), classId: cid, title: v.t, sub: v.s, body: v.b, date: TODAY, due: v.d || TODAY }); saveClass(cid); render(); toast('হোমওয়ার্ক প্রকাশিত হয়েছে'); } }); },
+  'hw-del': el => { const h = core.homework.find(x => x.id === el.dataset.id); askConfirm('হোমওয়ার্কটি মুছে ফেলবেন?', () => { core.homework = core.homework.filter(x => x.id !== h.id); saveClass(h.classId); render(); }); },
+  'lv-ok': el => { const l = core.leaves.find(x => x.id === el.dataset.id); l.status = 'approved';
+    let d = new Date(l.from + 'T00:00:00'), n = 0; while (ymd(d) <= l.to && n++ < 31) { const ds = ymd(d), m = ds.slice(0, 7); if (!holidayFor(l.classId, ds)) { att[m] = att[m] || {}; att[m][ds] = att[m][ds] || {}; (att[m][ds][l.classId] = att[m][ds][l.classId] || {})[l.sid] = 'l'; saveAtt(m, l.classId); } d.setDate(d.getDate() + 1); }
+    saveClass(l.classId); render(); toast('অনুমোদিত, হাজিরায় ছুটি হিসেবে যুক্ত হয়েছে'); },
+  'lv-no': el => { const l = core.leaves.find(x => x.id === el.dataset.id); l.status = 'rejected'; saveClass(l.classId); render(); },
+  'pr-ok': el => { const p = core.payReq.find(x => x.id === el.dataset.id), s = stu(p.sid); if (!s) return; p.status = 'done'; const f = recordPay(s, p.month, p.amount); render(); setTimeout(() => showReceipt(f), 60); },
+  'pr-no': el => { const p = core.payReq.find(x => x.id === el.dataset.id); p.status = 'rejected'; saveClass(p.classId); render(); toast('বাতিল করা হয়েছে'); },
+  'pay-new': () => openPayForm(stu(ui.child)),
+  'lv-new': () => openLeaveForm(stu(ui.child)),
+});
+
+</script>
+
+<script>/* ---------- অ্যাডমিন প্যানেল ---------- */
+const ATABS = [['dash','📊','ড্যাশবোর্ড'],['cls','🏫','ক্লাস'],['tch','👨‍🏫','শিক্ষক'],['gdn','🔐','অভিভাবক অ্যাকাউন্ট'],['stu','🧒','ছাত্র'],['att','📅','হাজিরা'],['hol','🌙','ছুটি'],['exam','📝','পরীক্ষা'],['hw','📚','হোমওয়ার্ক'],['lv','📨','ছুটির আবেদন'],['fee','💳','ফি আদায়'],['adm','📥','ভর্তি আবেদন'],['rpt','📈','রিপোর্ট'],['led','📒','হিসাব'],['not','📢','নোটিশ'],['set','⚙️','সেটিং']];
+function viewAdmin() {
+  if (!core) return viewOnboard();
+  const t = ATABS.find(x => x.length && x[0] === ui.tab) || ATABS[0];
+  const fn = { dash: aDash, cls: aCls, tch: aTch, hol: aHol, stu: aStu, att: aAtt, exam: aExam, fee: aFee, led: aLed, not: aNot, set: aSet, rpt: aRpt, adm: aAdm, gdn: aGdn, hw: aHw, lv: aLv }[t[0]];
+  const items = ATABS.map(x => `<button class="tab ${ui.tab === x[0] ? 'on' : ''}" data-act="atab" data-t="${x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join('');
+  const pend = core.leaves.filter(l => l.status === 'pending').length + core.payReq.filter(p => p.status === 'pending').length + admissions.filter(r => r.status === 'new').length;
+  return `<div class="app wide"><header class="appbar"><button class="ab menu" data-act="drawer" aria-label="মেনু">☰</button><h1>${esc(core.madrasa.name)} · ${t[2]}</h1><div class="acts">${themeBtn()}<button class="ab" data-act="logout" aria-label="লগআউট">🚪</button></div></header>
+  ${demoBanner()}
+  <div class="drawer ${ui.drawer ? 'open' : ''}" data-act="drawer-bg"><div class="dp">${items}</div></div>
+  <div class="adm"><nav class="side" aria-label="অ্যাডমিন মেনু">${items}<span class="muted sm" style="padding:10px 12px">🔒 হিসাব শুধু অ্যাডমিন দেখতে পান</span></nav>
+  <main class="page anim" id="abody" style="min-width:0">${fn()}</main></div>
+  ${bnav([['dash', '🏠', 'ড্যাশবোর্ড', pend], ['rpt', '📈', 'রিপোর্ট'], ['not', '🔔', 'নোটিশ'], ['set', '⚙️', 'সেটিংস']], ['dash', 'rpt', 'not', 'set'].includes(ui.tab) ? ui.tab : '', 'atab')}</div>`;
+}
+function viewOnboard() {
+  if (!store.admin) return `<div class="card">${empty('🕌', 'মাদ্রাসা এখনও তথ্য যোগ করেনি')}</div>`;
+  return `<div class="app nonav"><header class="appbar"><span class="ab pad"></span><h1>স্বাগতম!</h1><span class="ab pad"></span></header><div class="page anim"><div class="card" style="text-align:center">আপনার মাদ্রাসার অ্যাপ এখনও খালি। কীভাবে শুরু করবেন?</div>
+    <div class="card"><h3>নতুন করে শুরু</h3><p class="sm muted" style="margin:4px 0 12px">নিজের মাদ্রাসার নাম দিয়ে ফাঁকা অ্যাপ খুলুন, তারপর ক্লাস ও ছাত্র যোগ করুন।</p><button class="btn block" data-act="start-blank">ফাঁকা অ্যাপ খুলুন</button></div>
+    <div class="card"><h3>নমুনা দেখুন</h3><p class="sm muted" style="margin:4px 0 12px">নমুনা ক্লাস, ছাত্র, হাজিরা ও হিসাবসহ অ্যাপটি ঘুরে দেখুন। পরে এক ক্লিকে মুছে ফেলা যাবে।</p><button class="btn gold block" data-act="load-sample">নমুনা তথ্য দিয়ে দেখুন</button></div>
+    <button class="btn ghost" data-act="logout">ফিরে যান</button></div></div>`;
+}
+function aDash() {
+  const n = core.students.length, td = att[YM] && att[YM][TODAY];
+  let pr = 0, tot = 0; if (td) Object.values(td).forEach(c => Object.values(c).forEach(v => { tot++; if (v === 'p') pr++; }));
+  const lm = ledgerMonth(YM), fm = core.students.reduce((a, s) => a + paid(s.id, YM), 0);
+  const dues = core.students.map(s => ({ s, d: due(s, YM) })).filter(x => x.d > 0).sort((a, b) => b.d - a.d);
+  const totalDue = dues.reduce((a, b) => a + b.d, 0);
+  const months = []; for (let k = 5; k >= 0; k--) months.push(shiftYM(YM, -k));
+  const data = months.map(m => ledgerMonth(m)), max = Math.max(1000, ...data.map(d => Math.max(d.inc, d.exp))), top = Math.ceil(max / 10000) * 10000 || 10000;
+  const W = 360, H = 190, L = 34, B = 24, ch = H - B - 10, bw = 16;
+  const chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="গত ৬ মাসের আয় ও ব্যয়">
+    ${[0, .5, 1].map(f => { const y = 10 + ch * (1 - f); return `<line class="grid" x1="${L}" x2="${W - 6}" y1="${y}" y2="${y}"/><text x="${L - 5}" y="${y + 4}" text-anchor="end">${bn(Math.round(top * f / 1000))}</text>`; }).join('')}
+    ${data.map((d, i) => { const gx = L + 8 + i * ((W - L - 14) / 6), hi = ch * d.inc / top, he = ch * d.exp / top;
+      return `<rect class="inc" x="${gx}" y="${10 + ch - hi}" width="${bw}" height="${hi}" rx="4"><animate attributeName="height" from="0" to="${hi}" dur=".8s" fill="freeze"/><animate attributeName="y" from="${10 + ch}" to="${10 + ch - hi}" dur=".8s" fill="freeze"/></rect>
+      <rect class="exp" x="${gx + bw + 3}" y="${10 + ch - he}" width="${bw}" height="${he}" rx="4"><animate attributeName="height" from="0" to="${he}" dur=".8s" fill="freeze"/><animate attributeName="y" from="${10 + ch}" to="${10 + ch - he}" dur=".8s" fill="freeze"/></rect>
+      <text x="${gx + bw + 1}" y="${H - 7}" text-anchor="middle">${MONTHS[Number(months[i].slice(5)) - 1].slice(0, 3)}</text>`; }).join('')}</svg>`;
+  return `${aHead('ড্যাশবোর্ড', `<span class="lock">🔒 শুধু অ্যাডমিন</span>`)}
+  <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="tile t1"><span class="ti">🧒</span><span>মোট ছাত্র</span><b data-count="${n}"></b></div><div class="tile t2"><span class="ti">👨‍🏫</span><span>মোট শিক্ষক</span><b data-count="${core.teachers.length}"></b></div>
+    <div class="tile t5"><span class="ti">🏫</span><span>মোট ক্লাস</span><b data-count="${core.classes.length}"></b></div><div class="tile t4"><span class="ti">💰</span><span>এ মাসে আদায়</span><b data-count="${fm}" data-pre="৳ "></b></div>
+    <div class="tile t3"><span class="ti">✅</span><span>আজকের হাজিরা</span><b data-count="${tot ? Math.round(pr / tot * 100) : 0}" data-suf="%"></b></div><div class="tile ${lm.bal >= 0 ? 't2' : 't3'}"><span class="ti">⚖️</span><span>এ মাসের উদ্বৃত্ত</span><b data-count="${Math.abs(lm.bal)}" data-pre="${lm.bal < 0 ? '−৳ ' : '৳ '}"></b></div></div>
+  <div class="strip">দ্রুত কার্যক্রম</div>${qgrid([['c1', '🧒', 'ছাত্র ভর্তি', 'stu-add'], ['c2', '📅', 'হাজিরা রিপোর্ট', 'atab', 'att'], ['c3', '💳', 'ফি ব্যবস্থাপনা', 'atab', 'fee'], ['c4', '📝', 'ফলাফল প্রকাশ', 'atab', 'exam'], ['c5', '📥', 'ভর্তি আবেদন', 'atab', 'adm'], ['c6', '📨', 'ছুটির আবেদন', 'atab', 'lv']])}
+  <div class="grid g2"><div class="card"><div class="row between"><h3>আয়-ব্যয় (হাজার টাকা)</h3><span class="sm"><i class="k" style="background:var(--brand)"></i>আয় <i class="k" style="background:var(--gold);margin-left:8px"></i>ব্যয়</span></div>${chart}</div>
+  <div class="card"><div class="row between"><h3>বাকি ফি — ${fmtYM(YM)}</h3><span class="badge bad">${money(totalDue)}</span></div>
+    <div class="list">${dues.slice(0, 5).map(x => `<div class="item"><div class="avatar">${esc(initial(x.s.name))}</div><div class="grow"><b>${esc(x.s.name)}</b><span class="sm muted">${esc(cls(x.s.classId)?.name || '')}</span></div><span class="badge bad">${money(x.d)}</span></div>`).join('') || empty('🎉', 'কারও বাকি নেই')}</div></div></div>
+  <div class="card"><h3 style="margin-bottom:8px">ক্লাসভিত্তিক আজকের হাজিরা</h3>${core.classes.length ? core.classes.map(c => {
+    const m = td && td[c.id]; const v = m ? Object.values(m) : [], p = v.filter(x => x === 'p').length, pc = v.length ? Math.round(p / v.length * 100) : 0;
+    return `<div class="item"><div class="grow"><div class="row between"><b>${esc(c.name)}</b><span class="sm muted">${holidayFor(c.id, TODAY) ? '🌙 ছুটি' : v.length ? bn(p) + '/' + bn(v.length) + ' জন' : 'এখনও নেওয়া হয়নি'}</span></div><div class="bar" style="margin-top:6px"><i style="width:${pc}%"></i></div></div></div>`; }).join('') : empty('🏫', 'আগে ক্লাস যোগ করুন')}</div>
+  ${admCard()}${absentToday()}`;
+}
+
+function aCls() {
+  return `${aHead('ক্লাস ও বিভাগ', `<button class="btn" data-act="cls-add">＋ নতুন ক্লাস</button>`)}
+  <div class="grid g2">${core.classes.map(c => { const n = core.students.filter(s => s.classId === c.id).length;
+    return `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div class="row" style="flex-wrap:nowrap"><div class="avatar">🏫</div><div><h3>${esc(c.name)}</h3><span class="sm muted">${bn(n)} জন ছাত্র · ${c.kind === 'school' ? '🏫 স্কুল ধারা' : '🕌 মাদ্রাসা ধারা'}</span>${(() => { const t = core.teachers.find(x => x.classId === c.id); return t ? `<span class="sm" style="display:block;color:var(--brand);font-weight:600">👨‍🏫 ${esc(t.name)}</span>` : ''; })()}</div></div>
+    <div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-act="cls-edit" data-id="${c.id}">সম্পাদনা</button><button class="btn ghost sm" data-act="cls-del" data-id="${c.id}" aria-label="মুছুন">🗑</button></div></div></div>`; }).join('') || `<div class="card" style="grid-column:1/-1">${empty('🏫', 'এখনও কোনো ক্লাস নেই। উপরের বোতামে ক্লাস যোগ করুন।')}</div>`}</div>`;
+}
+
+function aLed() {
+  const m = ui.lm, lm = ledgerMonth(m), all = allLedger(), tin = all.filter(x => x.type === 'in').reduce((a, b) => a + b.amount, 0), tout = all.filter(x => x.type === 'out').reduce((a, b) => a + b.amount, 0);
+  const cats = {}; lm.items.filter(x => x.type === 'out').forEach(x => cats[x.cat] = (cats[x.cat] || 0) + x.amount);
+  return `${aHead('মাদ্রাসার হিসাব', `<span class="lock">🔒 শুধু অ্যাডমিন দেখতে পান</span>`)}
+  <div class="card" style="background:linear-gradient(150deg,var(--hero-a),var(--hero-b));color:#fff;border:0"><p style="opacity:.85" class="sm">মোট জমা (সব সময়ের)</p><b style="font-size:2rem" data-count="${Math.abs(tin - tout)}" data-pre="${tin - tout < 0 ? '−৳ ' : '৳ '}"></b>
+    <div class="row sm" style="margin-top:6px;gap:18px;opacity:.92"><span>মোট আয় ${money(tin)}</span><span>মোট ব্যয় ${money(tout)}</span></div></div>
+  <div class="row between" style="flex-wrap:wrap"><div class="row"><button class="btn ghost sm" data-act="lm" data-d="-1" aria-label="আগের মাস">‹</button><h3 style="min-width:120px;text-align:center">${fmtYM(m)}</h3><button class="btn ghost sm" data-act="lm" data-d="1" aria-label="পরের মাস" ${m >= YM ? 'disabled style="opacity:.4"' : ''}>›</button></div>
+    <div class="row"><button class="btn sm" data-act="led-add" data-type="in">＋ আয়</button><button class="btn gold sm" data-act="led-add" data-type="out">− ব্যয়</button></div></div>
+  <div class="grid g4"><div class="card stat"><div class="ic">📥</div><div><span class="sm muted">আয়</span><b style="color:var(--ok)">${money(lm.inc)}</b></div></div><div class="card stat"><div class="ic">📤</div><div><span class="sm muted">ব্যয়</span><b style="color:var(--bad)">${money(lm.exp)}</b></div></div>
+    <div class="card stat"><div class="ic">⚖️</div><div><span class="sm muted">উদ্বৃত্ত</span><b>${lm.bal < 0 ? '−' : ''}${money(Math.abs(lm.bal))}</b></div></div></div>
+  ${Object.keys(cats).length ? `<div class="card"><h3 style="margin-bottom:8px">ব্যয়ের খাত</h3>${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="item"><div class="grow"><div class="row between"><b>${esc(k)}</b><span class="num">${money(v)}</span></div><div class="bar" style="margin-top:6px"><i style="width:${v / lm.exp * 100}%"></i></div></div></div>`).join('')}</div>` : ''}
+  <div class="card" style="padding:4px 16px"><div class="list">${lm.items.sort((a, b) => b.date.localeCompare(a.date)).map(x => `<div class="item"><div class="stat" style="flex:1;min-width:0"><div class="ic" style="width:38px;height:38px;font-size:1.05rem">${x.type === 'in' ? '📥' : '📤'}</div><div style="min-width:0"><b style="font-size:.98rem;overflow-wrap:anywhere">${esc(x.cat)}</b><span class="sm muted">${fmtDate(x.date)}${x.note ? ' · ' + esc(x.note) : ''}</span></div></div>
+    <b class="num" style="color:${x.type === 'in' ? 'var(--ok)' : 'var(--bad)'}">${x.type === 'in' ? '+' : '−'}${money(x.amount)}</b>${x.auto ? '<span class="badge" title="ফি আদায় থেকে নিজে যুক্ত">স্বয়ংক্রিয়</span>' : `<button class="btn ghost sm" data-act="led-del" data-id="${x.id}" aria-label="মুছুন">🗑</button>`}</div>`).join('') || empty('📒', 'এই মাসে কোনো হিসাব নেই')}</div></div>`;
+}
+
+function aSet() {
+  const ac = creds.admin || {};
+  return `${aHead('সেটিং')}
+  <div class="card"><h3 style="margin-bottom:6px">🛡️ অ্যাডমিন অ্যাকাউন্ট</h3><p class="sm muted">ইউজারনেম: <b>${esc(ac.user || '—')}</b> · মোবাইল: <b>${esc(bnd(ac.phone || ''))}</b></p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="pw-me">🔑 পাসওয়ার্ড বদল</button><button class="btn ghost sm" data-act="logout">লগআউট</button></div></div>
+  <div class="card"><h3 style="margin-bottom:6px">🖼️ প্রতিষ্ঠানের ছবি ও লোগো</h3><p class="sm muted" style="margin-bottom:10px">লগইনের আগে হোম পেজে মসজিদের আঁকা ছবির জায়গায় আপনার প্রতিষ্ঠানের আসল ছবি ও লোগো দেখানো হবে।</p>
+    <div class="phototool">${core.madrasa.photo ? `<img src="${esc(core.madrasa.photo)}" alt="প্রতিষ্ঠানের ছবি">` : ''}<label class="btn ghost sm" style="cursor:pointer">📷 প্রতিষ্ঠানের ছবি<input type="file" accept="image/*" data-chg="photo" hidden></label>${core.madrasa.photo ? '<button class="btn ghost sm" data-act="img-del" data-k="photo">সরান</button>' : ''}</div>
+    <div class="phototool" style="margin-top:12px">${core.madrasa.logo ? `<img class="lg" src="${esc(core.madrasa.logo)}" alt="লোগো">` : ''}<label class="btn ghost sm" style="cursor:pointer">🏷️ লোগো<input type="file" accept="image/*" data-chg="logo" hidden></label>${core.madrasa.logo ? '<button class="btn ghost sm" data-act="img-del" data-k="logo">সরান</button>' : ''}</div></div>
+  <div class="card"><h3 style="margin-bottom:6px">🔐 অভিভাবক লগইন পদ্ধতি</h3><form id="gform" class="stack" style="gap:10px"><div class="field"><select id="g_mode" aria-label="লগইন পদ্ধতি"><option value="0" ${core.madrasa.gPass ? '' : 'selected'}>শুধু মোবাইল নম্বর দিয়ে (পাসওয়ার্ড ছাড়া)</option><option value="1" ${core.madrasa.gPass ? 'selected' : ''}>মোবাইল নম্বর ও পাসওয়ার্ড</option></select></div>
+    <p class="sm muted">⚠️ শুধু নম্বর দিয়ে ঢুকলে যে কেউ কোনো অভিভাবকের নম্বর জানলে তার সন্তানের তথ্য দেখতে পারবে। ছাত্রদের তথ্য গোপন রাখতে চাইলে পাসওয়ার্ড চালু করুন। দুটোর কোনোটাতেই ওটিপি নেই।</p><button class="btn sm">সংরক্ষণ</button></form></div>
+  <div class="card"><h3 style="margin-bottom:6px">🎓 ফলাফলের গ্রেড স্কেল</h3><p class="sm muted" style="margin-bottom:10px">প্রতি লাইনে: <b>ন্যূনতম শতকরা নম্বর | গ্রেডের নাম | পয়েন্ট</b>। শেষ লাইন (০ থেকে) অকৃতকার্য ধরা হয়। প্রতিটি ক্লাসে "মাদ্রাসা" বা "স্কুল" ধারা বেছে নেওয়া যায় (ক্লাস ট্যাবে)।</p>
+    <form id="scform" class="stack" style="gap:12px">${['madrasa', 'school'].map(k => { const sc = ((core.madrasa.scales || {})[k] || DEF_SCALES[k]).slice().sort((a, b) => b.min - a.min);
+      return `<div class="field"><label for="sc_${k}">${k === 'madrasa' ? '🕌 মাদ্রাসা ধারা (মুমতায, জায়্যিদ…)' : '🏫 স্কুল ধারা (A+, A…)'}</label><textarea id="sc_${k}" rows="6">${esc(sc.map(g => g.min + '|' + g.label + '|' + g.pt).join('\n'))}</textarea>
+      <div class="scalegrid">${sc.map((g, i) => `<div class="sc"><span>${bn(g.min)}–${bn(i === 0 ? 100 : Math.ceil(sc[i - 1].min) - 1)}</span><b>${esc(g.label)}</b><span>${bn(g.pt)} পয়েন্ট</span></div>`).join('')}</div></div>`; }).join('')}
+    <div class="row"><button class="btn sm">সংরক্ষণ</button><button type="button" class="btn ghost sm" data-act="sc-reset">ডিফল্টে ফেরান</button></div></form></div>
+  <div class="card"><h3 style="margin-bottom:10px">মাদ্রাসা ও ওয়েবসাইটের তথ্য</h3><form id="setform" class="stack" style="gap:12px">
+    <div class="grid g2"><div class="field"><label for="m_name">মাদ্রাসার নাম</label><input id="m_name" value="${esc(core.madrasa.name)}"></div><div class="field"><label for="m_est">প্রতিষ্ঠার সাল</label><input id="m_est" inputmode="numeric" value="${esc(core.madrasa.est || '')}"></div>
+    <div class="field"><label for="m_addr">ঠিকানা</label><input id="m_addr" value="${esc(core.madrasa.addr)}"></div><div class="field"><label for="m_phone">অফিসের ফোন</label><input id="m_phone" type="tel" value="${esc(core.madrasa.phone)}"></div>
+    <div class="field"><label for="m_email">ইমেইল</label><input id="m_email" type="email" value="${esc(core.madrasa.email || '')}"></div>
+    <div class="field"><label for="m_off">সাপ্তাহিক ছুটি</label><select id="m_off">${[['5', 'শুধু শুক্রবার'], ['56', 'শুক্র ও শনিবার'], ['', 'কোনো সাপ্তাহিক ছুটি নেই']].map(o => `<option value="${o[0]}" ${(core.madrasa.weekOff ?? '5') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="m_tag">এক লাইনের পরিচয় (ওয়েবসাইটের শীর্ষে)</label><input id="m_tag" value="${esc(core.madrasa.tagline || '')}"></div>
+    <div class="field"><label for="m_about">আমাদের সম্পর্কে</label><textarea id="m_about">${esc(core.madrasa.about || '')}</textarea></div>
+    <div class="field"><label for="m_fac">বৈশিষ্ট্য (প্রতি লাইনে একটি)</label><textarea id="m_fac">${esc(core.madrasa.facilities || '')}</textarea></div>
+    <div class="field"><label for="m_routine">দৈনিক রুটিন (প্রতি লাইনে "সময়|কাজ")</label><textarea id="m_routine" placeholder="৬:০০|ফজরের নামাজ">${esc(core.madrasa.routine || '')}</textarea></div>
+    <h3 style="margin-top:4px">মোবাইল পেমেন্ট নম্বর (অভিভাবকদের দেখানো হবে)</h3><div class="grid g2"><div class="field"><label for="m_bk">বিকাশ</label><input id="m_bk" type="tel" value="${esc((core.madrasa.pay || {}).bkash || '')}"></div><div class="field"><label for="m_ng">নগদ</label><input id="m_ng" type="tel" value="${esc((core.madrasa.pay || {}).nagad || '')}"></div><div class="field"><label for="m_rk">রকেট</label><input id="m_rk" type="tel" value="${esc((core.madrasa.pay || {}).rocket || '')}"></div></div>
+    <h3 style="margin-top:4px">ভর্তি</h3><div class="grid g2"><div class="field"><label for="m_open">ভর্তির আবেদন</label><select id="m_open"><option value="1" ${core.madrasa.admOpen !== false ? 'selected' : ''}>চালু আছে</option><option value="0" ${core.madrasa.admOpen === false ? 'selected' : ''}>বন্ধ আছে</option></select></div>
+    <div class="field"><label for="m_ses">শিক্ষাবর্ষ</label><input id="m_ses" placeholder="যেমন: শিক্ষাবর্ষ ২০২৭" value="${esc(core.madrasa.admSession || '')}"></div>
+    <div class="field"><label for="m_dl">আবেদনের শেষ তারিখ</label><input id="m_dl" type="date" value="${esc(core.madrasa.admDeadline || '')}"></div></div>
+    <div class="field"><label for="m_note">আবেদনকারীদের জন্য বার্তা</label><input id="m_note" value="${esc(core.madrasa.admNote || '')}"></div><button class="btn">সংরক্ষণ করুন</button></form></div>
+  <div class="card"><h3>অভিভাবকদের লগইন</h3><p class="sm muted" style="margin-top:4px">অভিভাবক এই পেজের লিংক খুলে মাদ্রাসায় দেওয়া মোবাইল নম্বর লিখলেই সন্তানের তথ্য দেখতে পাবেন। অ্যাপ শেয়ার করতে উপরের Share বোতাম ব্যবহার করুন।</p></div>
+  <div class="card"><h3>সব তথ্য মুছে নতুন করে শুরু</h3><p class="sm muted" style="margin:4px 0 12px">নমুনা তথ্য সরিয়ে নিজের মাদ্রাসার তথ্য দিয়ে শুরু করতে চাইলে ব্যবহার করুন। এটি ফিরিয়ে আনা যাবে না।</p><button class="btn bad" data-act="reset-all">সব মুছে ফেলুন</button></div>`;
+}
+
+/* ---------- শিক্ষক ও ছুটি (অ্যাডমিন) ---------- */
+function aTch() {
+  const demo = core.teachers.some(t => t.id === 't1' && t.salt === 'a1');
+  return `${aHead('শিক্ষক অ্যাকাউন্ট', `<button class="btn" data-act="tch-add">＋ নতুন শিক্ষক</button>`)}
+  <div class="hint">👨‍🏫 প্রতিটি শিক্ষক নিজের ইউজারনেম বা মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ঢুকে শুধু নিজের ক্লাসের ছাত্রদের হাজিরা নিতে পারবেন।${demo ? ' নমুনা শিক্ষকদের পাসওয়ার্ড: ১২৩৪' : ''}</div>
+  ${core.teachers.length ? `<div class="grid g2">${core.teachers.map(t => `<div class="card"><div class="row" style="flex-wrap:nowrap;gap:12px"><div class="avatar gold">${esc(initial(t.name))}</div>
+    <div style="min-width:0;flex:1"><h3 style="overflow-wrap:anywhere">${esc(t.name)}</h3><span class="sm muted">📞 ${esc(bnd(t.phone))}${t.user ? ' · @' + esc(t.user) : ''}</span></div><span class="badge ${t.role === 'sub' ? 'warn' : 'info'}">${t.role === 'sub' ? 'সাব-অ্যাডমিন' : esc(cls(t.classId)?.name || '—')}</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="tch-edit" data-id="${t.id}">সম্পাদনা</button><button class="btn ghost sm" data-act="tch-pw" data-id="${t.id}">🔑 পাসওয়ার্ড বদল</button><button class="btn ghost sm" data-act="tch-del" data-id="${t.id}" aria-label="মুছুন">🗑</button></div></div>`).join('')}</div>`
+    : `<div class="card">${empty('👨‍🏫', 'এখনও কোনো শিক্ষকের অ্যাকাউন্ট নেই। উপরের বোতামে যোগ করুন।')}</div>`}`;
+}
+function tchForm(t) {
+  if (!core.classes.length) { toast('আগে ক্লাস যোগ করুন'); return; }
+  openForm({ title: t ? 'শিক্ষক সম্পাদনা' : 'নতুন শিক্ষক অ্যাকাউন্ট', fields: [
+    { k: 'n', label: 'শিক্ষকের নাম', req: 1, val: t?.name }, { k: 'p', label: 'মোবাইল নম্বর (লগইনের জন্য)', type: 'tel', inputmode: 'numeric', req: 1, val: t?.phone, ph: '০১৭XXXXXXXX' },
+    { k: 'c', label: 'শ্রেণী শিক্ষক কোন ক্লাসের', type: 'select', opts: core.classes.map(c => [c.id, c.name]), val: t?.classId },
+    { k: 'u', label: 'ইউজারনেম (ঐচ্ছিক, ইংরেজিতে)', val: t?.user, ph: 'যেমন: abdullah' },
+    { k: 'r', label: 'ভূমিকা', type: 'select', opts: [['teacher', 'শ্রেণী শিক্ষক (শুধু নিজের ক্লাস)'], ['sub', 'সাব-অ্যাডমিন (সব ক্লাসের ছাত্র, হাজিরা, ফি, পরীক্ষা)']], val: t?.role || 'teacher' },
+    ...(t ? [] : [{ k: 'w', label: 'পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)', req: 1 }])],
+    note: t ? 'পাসওয়ার্ড বদলাতে "পাসওয়ার্ড বদল" বোতাম ব্যবহার করুন।' : 'শিক্ষককে নম্বর ও পাসওয়ার্ডটি জানিয়ে দিন।',
+    save: v => { if (normPhone(v.p).length < 10) { toast('সঠিক মোবাইল নম্বর দিন'); return false; }
+      if (core.teachers.some(x => x.id !== t?.id && normPhone(x.phone) === normPhone(v.p))) { toast('এই নম্বরে আগেই একজন শিক্ষক আছেন'); return false; }
+      if (v.u && core.teachers.some(x => x.id !== t?.id && (x.user || '').toLowerCase() === v.u.toLowerCase())) { toast('এই ইউজারনেম আগেই আছে'); return false; }
+      if (t) { t.name = v.n; t.phone = normDigits(v.p); t.classId = v.c; t.user = v.u; t.role = v.r; }
+      else { if (v.w.length < 4) { toast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের দিন'); return false; }
+        const nt = { id: uid(), name: v.n, phone: normDigits(v.p), classId: v.c, user: v.u, role: v.r }; setCred('t_' + nt.id, v.w); core.teachers.push(nt); }
+      saveCore(); render(); toast(t ? 'তথ্য হালনাগাদ হয়েছে' : 'শিক্ষক অ্যাকাউন্ট তৈরি হয়েছে'); } });
+}
+function aHol() {
+  const hs = core.holidays.slice().sort((a, b) => b.from.localeCompare(a.from));
+  const wk = ({ '5': 'শুক্রবার', '56': 'শুক্র ও শনিবার', '': 'নেই' })[core.madrasa.weekOff ?? '5'];
+  return `${aHead('মাদ্রাসা বন্ধের দিন', `<button class="btn" data-act="hol-add">＋ ছুটি যোগ করুন</button>`)}
+  <div class="hint">🌙 সাপ্তাহিক ছুটি: ${wk} (সেটিং থেকে বদলানো যায়)। সব ক্লাস বা নির্দিষ্ট ক্লাসের জন্য আলাদা ছুটি দিতে পারেন। ছুটির দিনে হাজিরা নেওয়া যায় না এবং অভিভাবকরা ক্যালেন্ডারে বন্ধের দিন দেখেন।</div>
+  ${hs.length ? hs.map(h => { const st = h.to < TODAY ? ['শেষ', ''] : h.from <= TODAY ? ['চলছে', 'warn'] : ['আসছে', 'info'];
+    return `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(h.reason)}</h3>
+      <p class="sm muted">${fmtDate(h.from)}${h.to !== h.from ? ' — ' + fmtDate(h.to) : ''}</p></div><span class="badge ${st[1]}">${st[0]}</span></div>
+      <div class="row between" style="margin-top:10px"><span class="badge ok">${h.classId === 'all' ? 'সব ক্লাস' : esc(cls(h.classId)?.name || '—')}</span><button class="btn ghost sm" data-act="hol-del" data-id="${h.id}">মুছুন</button></div></div>`; }).join('')
+    : `<div class="card">${empty('🌙', 'এখনও কোনো ছুটি যোগ করা হয়নি')}</div>`}`;
+}
+
+/* ---------- আজকের অনুপস্থিত ও রিপোর্ট ---------- */
+function absentToday() {
+  const m = TODAY.slice(0, 7), rows = [];
+  core.classes.forEach(c => { const d = att[m] && att[m][TODAY] && att[m][TODAY][c.id]; if (!d) return;
+    core.students.filter(s => s.classId === c.id && d[s.id] === 'a').forEach(s => rows.push({ s, c })); });
+  return `<div class="card"><div class="row between"><h3>আজকের অনুপস্থিত ছাত্র</h3><span class="badge ${rows.length ? 'bad' : 'ok'}">${bn(rows.length)} জন</span></div>
+  <div class="list">${rows.map(x => `<div class="item"><div class="avatar">${esc(initial(x.s.name))}</div><div class="grow"><b>${esc(x.s.name)}</b><span class="sm muted">${esc(x.c.name)} · অভিভাবক: ${esc(x.s.father)}</span><span class="sm" style="color:var(--brand);font-weight:600">📞 ${esc(bnd(x.s.phone))}</span></div>
+    <span class="badge info" title="অভিভাবকের অ্যাপে নোটিফিকেশন চলে গেছে">🔔 জানানো হয়েছে</span></div>`).join('') || empty('🎉', 'আজ এখনও কেউ অনুপস্থিত চিহ্নিত হয়নি')}</div></div>`;
+}
+function aRpt() {
+  const m = YM, risk = [], dues = [];
+  core.students.forEach(s => { const a = monthAtt(s.id, s.classId, m); if (a.a >= 3) risk.push({ s, a });
+    const months = [0, 1, 2].map(k => shiftYM(YM, -k)).filter(x => due(s, x) > 0); if (months.length >= 2) dues.push({ s, n: months.length, sum: months.reduce((t, x) => t + due(s, x), 0) }); });
+  risk.sort((x, y) => y.a.a - x.a.a); dues.sort((x, y) => y.sum - x.sum);
+  const bars = core.classes.map(c => { const l = core.students.filter(s => s.classId === c.id); let p = 0, t = 0; l.forEach(s => { const a = monthAtt(s.id, c.id, m); p += a.p; t += a.p + a.a; });
+    return { c, pct: t ? Math.round(p / t * 100) : null, n: l.length }; });
+  return `${aHead('রিপোর্ট ও এক্সপোর্ট', `<span class="lock">🔒 শুধু অ্যাডমিন</span>`)}
+  <div class="card"><h3 style="margin-bottom:8px">${fmtYM(m)} — ক্লাসভিত্তিক হাজিরার হার</h3>${bars.map(b => `<div class="item"><div class="grow"><div class="row between"><b>${esc(b.c.name)}</b><span class="sm muted">${bn(b.n)} জন · ${b.pct == null ? '—' : bn(b.pct) + '%'}</span></div><div class="bar" style="margin-top:6px"><i style="width:${b.pct || 0}%"></i></div></div></div>`).join('') || empty('🏫', 'ক্লাস নেই')}</div>
+  <div class="grid g2"><div class="card"><div class="row between"><h3>অনুপস্থিতির ঝুঁকি</h3><span class="badge warn">এ মাসে ৩+ দিন</span></div><div class="list">${risk.slice(0, 8).map(x => `<div class="item"><div class="avatar">${esc(initial(x.s.name))}</div><div class="grow"><b>${esc(x.s.name)}</b><span class="sm muted">${esc(cls(x.s.classId)?.name || '')} · ${esc(bnd(x.s.phone))}</span></div><span class="badge bad">${bn(x.a.a)} দিন</span></div>`).join('') || empty('✅', 'কেউ ঝুঁকিতে নেই')}</div></div>
+  <div class="card"><div class="row between"><h3>দীর্ঘ বকেয়া</h3><span class="badge warn">২+ মাস</span></div><div class="list">${dues.slice(0, 8).map(x => `<div class="item"><div class="avatar">${esc(initial(x.s.name))}</div><div class="grow"><b>${esc(x.s.name)}</b><span class="sm muted">${esc(cls(x.s.classId)?.name || '')} · ${bn(x.n)} মাসের</span></div><span class="badge bad">${money(x.sum)}</span></div>`).join('') || empty('✅', 'দীর্ঘ বকেয়া নেই')}</div></div></div>
+  <div class="card"><h3>এক্সেলে খোলার ফাইল (CSV)</h3><p class="sm muted" style="margin:4px 0 12px">ডাউনলোডের আগে আপনার অনুমতি চাওয়া হবে।</p>
+    <div class="row"><button class="btn" data-act="csv" data-t="students">ছাত্র তালিকা</button><button class="btn gold" data-act="csv" data-t="dues">বাকি ফি</button><button class="btn ghost" data-act="csv" data-t="ledger">মাদ্রাসার হিসাব</button></div></div>`;
+}
+
+/* ---------- ভর্তির আবেদন ---------- */
+const ADM_ST = { new: ['নতুন', 'info'], contacted: ['যোগাযোগ হয়েছে', 'warn'], admitted: ['ভর্তি হয়েছে', 'ok'], rejected: ['বাতিল', 'bad'] };
+function admCard() {
+  const n = admissions.filter(r => r.status === 'new').length;
+  return `<div class="card" style="background:linear-gradient(150deg,var(--gold-soft),var(--surface))"><div class="row between" style="flex-wrap:nowrap"><div class="row" style="flex-wrap:nowrap;gap:12px"><div class="avatar gold">📥</div><div><h3>ভর্তির আবেদন</h3><span class="sm muted">${n ? bn(n) + 'টি নতুন আবেদন অপেক্ষায়' : 'কোনো নতুন আবেদন নেই'}</span></div></div>
+    <button class="btn gold sm" data-act="atab" data-t="adm">দেখুন</button></div></div>`;
+}
+function aAdm() {
+  const f = ui.af || 'all', list = admissions.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).filter(r => f === 'all' || r.status === f);
+  const cnt = k => admissions.filter(r => k === 'all' || r.status === k).length;
+  return `${aHead('ভর্তির আবেদন', `<span class="lock">🔒 শুধু অ্যাডমিন</span><button class="btn ghost sm" data-act="csv" data-t="adm">CSV</button>`)}
+  <div class="chips">${[['all', 'সব'], ['new', 'নতুন'], ['contacted', 'যোগাযোগ হয়েছে'], ['admitted', 'ভর্তি হয়েছে'], ['rejected', 'বাতিল']].map(x => `<button class="chip ${f === x[0] ? 'on' : ''}" data-act="af" data-t="${x[0]}">${x[1]} (${bn(cnt(x[0]))})</button>`).join('')}</div>
+  ${list.length ? list.map(r => { const st = ADM_ST[r.status] || ADM_ST.new;
+    return `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(r.name)}</h3><p class="sm muted">${esc(r.wantName || '—')} · ${fmtDate(r.date)} · #${esc(String(r.id).slice(-6).toUpperCase())}</p></div><span class="badge ${st[1]}">${st[0]}</span></div>
+    <div class="sm" style="margin:8px 0;line-height:1.8">পিতা: <b>${esc(r.father)}</b>${r.mother ? ' · মাতা: ' + esc(r.mother) : ''}<br>📞 <b style="color:var(--brand)">${esc(bnd(r.phone))}</b> · 📍 ${esc(r.addr)}${r.dob ? '<br>জন্ম তারিখ: ' + fmtDate(r.dob) : ''}${r.prev ? '<br>আগের প্রতিষ্ঠান: ' + esc(r.prev) : ''}${r.note ? '<br>মন্তব্য: ' + esc(r.note) : ''}</div>
+    <div class="row">${r.status !== 'admitted' ? `<button class="btn sm" data-act="adm-admit" data-id="${esc(r.id)}">ভর্তি করুন</button>` : ''}${r.status === 'new' ? `<button class="btn ghost sm" data-act="adm-status" data-id="${esc(r.id)}" data-s="contacted">যোগাযোগ হয়েছে</button>` : ''}${r.status !== 'rejected' && r.status !== 'admitted' ? `<button class="btn ghost sm" data-act="adm-status" data-id="${esc(r.id)}" data-s="rejected">বাতিল</button>` : ''}<button class="btn ghost sm" data-act="adm-del" data-id="${esc(r.id)}" aria-label="মুছুন">🗑</button></div></div>`; }).join('')
+    : `<div class="card">${empty('📥', 'এখনও কোনো আবেদন আসেনি। ওয়েবসাইটের ভর্তি ফর্ম থেকে আবেদন এখানে জমা হবে।')}</div>`}`;
+}
+
+/* ---------- অভিভাবক অ্যাকাউন্ট ---------- */
+function aGdn() {
+  const phones = {}; core.students.forEach(s => { const p = normPhone(s.phone); if (p.length >= 10) (phones[p] = phones[p] || []).push(s); });
+  const has = Object.keys(phones).filter(p => creds['g_' + p]), no = Object.keys(phones).filter(p => !creds['g_' + p]);
+  const q = (ui.gq || '').toLowerCase(), list = has.filter(p => !q || p.includes(normPhone(q) || '#') || phones[p].some(s => (s.name + s.father).toLowerCase().includes(q)));
+  return `${aHead('অভিভাবক অ্যাকাউন্ট', `<span class="lock">🔒 শুধু অ্যাডমিন</span>`)}
+  <div class="hint">🔐 কোনো ওটিপি বা এসএমএস নেই। ছাত্র ভর্তির সময় অভিভাবকের মোবাইল ও প্রাথমিক পাসওয়ার্ড দেওয়া হয়। কেউ পাসওয়ার্ড ভুলে গেলে এখান থেকে রিসেট করে নতুন পাসওয়ার্ড জানিয়ে দিন। একই নম্বরের একাধিক সন্তান একটি অ্যাকাউন্টেই থাকে।</div>
+  ${no.length ? `<div class="card" style="border-color:var(--warn)"><h3 style="margin-bottom:8px">⚠️ অ্যাকাউন্ট নেই (${bn(no.length)})</h3>${no.map(p => `<div class="row between" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span class="sm"><b>${esc(bnd(p))}</b> · ${phones[p].map(s => esc(s.name)).join(', ')}</span><button class="btn gold sm" data-act="g-create" data-p="${p}">অ্যাকাউন্ট খুলুন</button></div>`).join('')}</div>` : ''}
+  <div class="field"><input data-inp="gq" placeholder="মোবাইল বা ছাত্রের নাম দিয়ে খুঁজুন" value="${esc(ui.gq || '')}" aria-label="খুঁজুন"></div>
+  ${list.length ? `<div class="grid g2">${list.map(p => `<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h3>📞 ${esc(bnd(p))}</h3><p class="sm muted" style="overflow-wrap:anywhere">${phones[p].map(s => esc(s.name) + ' (' + esc(cls(s.classId)?.name || '') + ')').join(' · ')}</p></div><span class="badge ok">${bn(phones[p].length)} সন্তান</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="g-reset" data-p="${p}">🔑 পাসওয়ার্ড রিসেট</button><button class="btn ghost sm" data-act="g-del" data-p="${p}" aria-label="অ্যাকাউন্ট মুছুন">🗑</button></div></div>`).join('')}</div>`
+    : `<div class="card">${empty('🔐', 'কোনো অভিভাবক অ্যাকাউন্ট পাওয়া যায়নি')}</div>`}`;
+}
+
+</script>
+<script>/* অ্যাডমিন প্যানেলের কাজ: ক্লাস, শিক্ষক, ছুটি, হিসাব, সেটিং। শুধু অ্যাডমিন খুললেই লোড হয়। */
+Object.assign(A, {
+  'img-del': el => { delete core.madrasa[el.dataset.k]; saveCore(); render(); toast('সরানো হয়েছে'); },
+  'sc-reset': () => { delete core.madrasa.scales; saveCore(); render(); toast('ডিফল্ট স্কেল ফিরেছে'); },
+  af: el => { ui.af = el.dataset.t; render(); },
+  'adm-status': async el => { const r = admissions.find(x => x.id === el.dataset.id); if (!r) return; r.status = el.dataset.s; try { await admWrite(r); } catch (e) { toast('সংরক্ষণ করা যায়নি'); } render(); },
+  'adm-del': el => askConfirm('এই আবেদনটি মুছে ফেলবেন?', async () => { try { await admDelete(el.dataset.id); admissions = admissions.filter(x => x.id !== el.dataset.id); } catch (e) { toast('মোছা যায়নি'); } render(); }),
+  'adm-admit': el => { const r = admissions.find(x => x.id === el.dataset.id); if (!r) return; if (!core.classes.length) { toast('আগে ক্লাস যোগ করুন'); return; }
+    const first = (cls(r.classId) || core.classes[0]).id;
+    openForm({ title: r.name + ' কে ভর্তি করুন', saveLabel: 'ভর্তি নিশ্চিত করুন', note: 'ভর্তির পর ছাত্র তালিকায় যুক্ত হবে এবং অভিভাবক এই মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে অ্যাপে ঢুকবেন।', fields: [
+      { k: 'c', label: 'ক্লাস', type: 'select', opts: core.classes.map(c => [c.id, c.name]), val: first }, { k: 'r', label: 'রোল নম্বর', type: 'number', inputmode: 'numeric', val: core.students.filter(s => s.classId === first).length + 1 },
+      { k: 'm', label: 'মাসিক ফি (টাকা)', type: 'number', inputmode: 'numeric', val: 500 }, { k: 'w', label: 'অভিভাবকের প্রাথমিক পাসওয়ার্ড', val: (!gPassOn() || hasGuardian(r.phone)) ? '' : randPw() }],
+      save: v => { const isNewAcc = !hasGuardian(r.phone); if (!ensureGuardian(r.phone, v.w)) return false; core.students.push({ id: uid(), name: r.name, classId: v.c, roll: Number(normDigits(v.r)) || 1, father: r.father, phone: normDigits(r.phone), fee: Number(normDigits(v.m)) || 0, addr: r.addr, admDate: TODAY });
+        saveClass(v.c); r.status = 'admitted'; admWrite(r).catch(() => toast('অবস্থা সংরক্ষণ করা যায়নি')); render(); if (isNewAcc && hasGuardian(r.phone)) setTimeout(() => credInfo(normDigits(r.phone), v.w), 80); else toast('ভর্তি সম্পন্ন, ছাত্র তালিকায় যুক্ত হয়েছে'); } }); },
+  csv: el => { const t = el.dataset.t;
+    if (t === 'students') saveCSV('ছাত্র-তালিকা.csv', [['নাম', 'ক্লাস', 'রোল', 'অভিভাবক', 'মোবাইল', 'মাসিক ফি', 'ঠিকানা']].concat(core.students.map(s => [s.name, cls(s.classId)?.name || '', s.roll, s.father, s.phone, s.fee, s.addr || ''])));
+    else if (t === 'dues') saveCSV('বাকি-ফি-' + YM + '.csv', [['নাম', 'ক্লাস', 'অভিভাবকের মোবাইল', 'এ মাসের বাকি', 'গত ৩ মাসের বাকি']].concat(core.students.map(s => [s.name, cls(s.classId)?.name || '', s.phone, due(s, YM), [0, 1, 2].reduce((a, k) => a + due(s, shiftYM(YM, -k)), 0)]).filter(r => r[4] > 0)));
+    else if (t === 'adm') saveCSV('ভর্তির-আবেদন.csv', [['আবেদন নং', 'তারিখ', 'ছাত্র', 'পিতা', 'মাতা', 'মোবাইল', 'বিভাগ', 'ঠিকানা', 'অবস্থা']].concat(admissions.map(r => [String(r.id).slice(-6).toUpperCase(), r.date, r.name, r.father, r.mother || '', r.phone, r.wantName || '', r.addr, (ADM_ST[r.status] || ADM_ST.new)[0]])));
+    else saveCSV('মাদ্রাসার-হিসাব.csv', [['তারিখ', 'ধরন', 'খাত', 'টাকা', 'বিবরণ']].concat(allLedger().sort((a, b) => a.date.localeCompare(b.date)).map(x => [x.date, x.type === 'in' ? 'আয়' : 'ব্যয়', x.cat, x.amount, x.note || ''])));
+  },
+  atab: el => { ui.tab = el.dataset.t; ui.exam = null; ui.drawer = false; render(); },
+  drawer: () => { ui.drawer = !ui.drawer; render(); },
+  'drawer-bg': el => { if (event.target === el) { ui.drawer = false; render(); } },
+  'stu-add2': () => stuForm(null),
+  lm: el => { const n = shiftYM(ui.lm, Number(el.dataset.d)); if (n <= YM) ui.lm = n; render(); },
+  'tch-add': () => tchForm(null),
+  'tch-edit': el => tchForm(core.teachers.find(t => t.id === el.dataset.id)),
+  'tch-pw': el => { const t = core.teachers.find(x => x.id === el.dataset.id); openReset('t_' + t.id, t.name); },
+  'g-reset': el => openReset('g_' + el.dataset.p, bnd(el.dataset.p)),
+  'g-create': el => { const p = el.dataset.p, w = randPw(); openForm({ title: 'অভিভাবক অ্যাকাউন্ট খুলুন — ' + bnd(p), saveLabel: 'খুলুন', fields: [{ k: 'w', label: 'প্রাথমিক পাসওয়ার্ড', req: 1, val: w }], save: v => { if (!ensureGuardian(p, v.w)) return false; render(); setTimeout(() => credInfo(p, v.w), 80); } }); },
+  'g-del': el => askConfirm('এই অভিভাবক অ্যাকাউন্ট মুছলে তিনি আর লগইন করতে পারবেন না (ছাত্রের তথ্য থাকবে)।', () => { const k = 'g_' + el.dataset.p; delete creds[k]; persist('cred:' + k); render(); toast('অ্যাকাউন্ট মুছে ফেলা হয়েছে'); }),
+  'tch-del': el => { const t = core.teachers.find(x => x.id === el.dataset.id); askConfirm(`"${t.name}" এর অ্যাকাউন্ট মুছে ফেলবেন?`, () => { core.teachers = core.teachers.filter(x => x.id !== t.id); delete creds['t_' + t.id]; persist('cred:t_' + t.id); saveCore(); render(); toast('অ্যাকাউন্ট মুছে ফেলা হয়েছে'); }); },
+  'hol-add': () => openForm({ title: 'মাদ্রাসা বন্ধের দিন যোগ করুন', fields: [{ k: 'c', label: 'কোন ক্লাসের জন্য', type: 'select', opts: [['all', 'সব ক্লাস'], ...core.classes.map(c => [c.id, c.name])] },
+    { k: 'f', label: 'শুরুর তারিখ', type: 'date', val: TODAY, req: 1 }, { k: 't', label: 'শেষ তারিখ (এক দিন হলে ফাঁকা রাখুন)', type: 'date' }, { k: 'r', label: 'কারণ', req: 1, ph: 'যেমন: ঈদুল ফিতর, বার্ষিক ছুটি' }],
+    save: v => { const to = v.t || v.f; if (to < v.f) { toast('শেষ তারিখ শুরুর আগে হতে পারে না'); return false; }
+      core.holidays.push({ id: uid(), classId: v.c, from: v.f, to, reason: v.r }); saveCore(); render(); toast('ছুটি যোগ হয়েছে'); } }),
+  'hol-del': el => askConfirm('এই ছুটিটি মুছে ফেলবেন?', () => { core.holidays = core.holidays.filter(h => h.id !== el.dataset.id); saveCore(); render(); }, 'হ্যাঁ, মুছুন'),
+  'start-blank': () => { core = blankCore(); store.coreLoaded = true; saveCore(); render(); toast('শুরু করা যাক! প্রথমে ক্লাস যোগ করুন'); ui.tab = 'cls'; render(); },
+  'load-sample': () => { applySample(); ui.tab = 'dash'; render(); toast('নমুনা তথ্য যোগ হয়েছে'); },
+  'reset-all': () => askConfirm('সব ক্লাস, ছাত্র, হাজিরা, ফলাফল ও হিসাব মুছে যাবে। এটি ফেরানো যাবে না।', () => {
+    Object.keys(att).forEach(m => { att[m] = {}; }); saveAttAll(); Object.keys(ledgerY).forEach(y => { ledgerY[y] = []; saveLed(y); });
+    core.students = []; core.exams = []; core.feeRec = {}; core.feeLog = []; core.notices = []; core.classes.forEach(c => saveClass(c.id));
+    core = blankCore(); saveCore(); ui.tab = 'cls'; render(); toast('সব তথ্য মুছে ফেলা হয়েছে'); }, 'হ্যাঁ, সব মুছুন'),
+  'cls-add': () => openForm({ title: 'নতুন ক্লাস', fields: [{ k: 'n', label: 'ক্লাস বা বিভাগের নাম', req: 1, ph: 'যেমন: হিফজ বিভাগ' }, { k: 'k', label: 'ফলাফলের ধারা', type: 'select', opts: [['madrasa', 'মাদ্রাসা (মুমতায, জায়্যিদ…)'], ['school', 'স্কুল (A+, A…)']], val: 'madrasa' }], save: v => { core.classes.push({ id: uid(), name: v.n, kind: v.k }); saveCore(); render(); toast('ক্লাস যোগ হয়েছে'); } }),
+  'cls-edit': el => { const c = cls(el.dataset.id); openForm({ title: 'ক্লাস সম্পাদনা', fields: [{ k: 'n', label: 'নাম', req: 1, val: c.name }, { k: 'k', label: 'ফলাফলের ধারা', type: 'select', opts: [['madrasa', 'মাদ্রাসা (মুমতায, জায়্যিদ…)'], ['school', 'স্কুল (A+, A…)']], val: c.kind || 'madrasa' }], save: v => { c.name = v.n; c.kind = v.k; saveCore(); render(); } }); },
+  'cls-del': el => { const c = cls(el.dataset.id), n = core.students.filter(s => s.classId === c.id).length;
+    if (n) { toast('আগে এই ক্লাসের ছাত্রদের সরান বা অন্য ক্লাসে নিন'); return; }
+    if (core.teachers.some(t => t.classId === c.id)) { toast('আগে এই ক্লাসের শিক্ষকের অ্যাকাউন্ট সরান বা অন্য ক্লাসে দিন'); return; }
+    askConfirm(`"${c.name}" ক্লাসটি মুছে ফেলবেন?`, () => { core.classes = core.classes.filter(x => x.id !== c.id); core.exams = core.exams.filter(x => x.classId !== c.id); core.holidays = core.holidays.filter(h => h.classId !== c.id); core.notices = core.notices.filter(n => n.classId !== c.id); saveCore(); saveClass(c.id); render(); }); },
+  'led-add': el => { const t = el.dataset.type, cats = t === 'in' ? ['ছাত্র ফি', 'দান ও সদকা', 'যাকাত', 'অনুদান', 'অন্যান্য'] : ['শিক্ষক বেতন', 'বিদ্যুৎ ও পানি', 'খাবার', 'ভবন মেরামত', 'কিতাব ও সামগ্রী', 'অন্যান্য'];
+    openForm({ title: t === 'in' ? 'নতুন আয়' : 'নতুন ব্যয়', fields: [{ k: 'c', label: 'খাত', type: 'select', opts: cats.map(c => [c, c]) }, { k: 'a', label: 'টাকার পরিমাণ', type: 'number', inputmode: 'numeric', req: 1 },
+      { k: 'd', label: 'তারিখ', type: 'date', val: TODAY }, { k: 'n', label: 'বিবরণ (ঐচ্ছিক)' }],
+      save: v => { const amt = Math.round(Number(normDigits(v.a))); if (!(amt > 0)) { toast('সঠিক পরিমাণ লিখুন'); return false; } const date = v.d || TODAY, y = date.slice(0, 4);
+        ledgerY[y] = ledgerY[y] || []; ledgerY[y].push({ id: uid(), date, type: t, cat: v.c, amount: amt, note: v.n }); saveLed(y); ui.lm = date.slice(0, 7); render(); toast('হিসাব যোগ হয়েছে'); } }); },
+  'led-del': el => askConfirm('এই হিসাবটি মুছে ফেলবেন?', () => { Object.keys(ledgerY).forEach(y => { const n = ledgerY[y].length; ledgerY[y] = ledgerY[y].filter(x => x.id !== el.dataset.id); if (ledgerY[y].length !== n) saveLed(y); }); render(); }),
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id === 'gform') { e.preventDefault(); core.madrasa.gPass = $('#g_mode').value === '1'; saveCore(); toast(core.madrasa.gPass ? 'এখন থেকে অভিভাবকের পাসওয়ার্ড লাগবে' : 'এখন থেকে শুধু মোবাইল নম্বরেই অভিভাবক ঢুকবেন'); render(); return; }
+  if (e.target.id === 'scform') { e.preventDefault(); const out = {};
+    for (const k of ['madrasa', 'school']) { const rows = $('#sc_' + k).value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const p = x.split('|').map(y => normDigits(y).trim()); return { min: Number(p[0]), label: p[1], pt: Number(p[2]) }; });
+      if (rows.length < 2 || rows.some(r => !(r.min >= 0 && r.min <= 100) || !r.label || !(r.pt >= 0))) { toast('গ্রেড স্কেলের লাইনগুলো "ন্যূনতম%|নাম|পয়েন্ট" ধরনে লিখুন'); return; }
+      rows.sort((a, b) => b.min - a.min); if (rows[rows.length - 1].min !== 0 || new Set(rows.map(r => r.min)).size !== rows.length) { toast('শেষ লাইনের ন্যূনতম ০ হতে হবে এবং কোনো সীমা দুইবার নয়'); return; }
+      if (rows[rows.length - 1].pt !== 0) { toast('শেষ (অকৃতকার্য) লাইনের পয়েন্ট ০ দিন'); return; } out[k] = rows; }
+    core.madrasa.scales = out; saveCore(); toast('গ্রেড স্কেল সংরক্ষিত হয়েছে'); render(); return; }
+  if (e.target.id === 'setform') { e.preventDefault(); const g = id => $('#' + id).value.trim();
+    Object.assign(core.madrasa, { name: g('m_name') || core.madrasa.name, est: g('m_est'), addr: g('m_addr'), phone: g('m_phone'), email: g('m_email'), weekOff: $('#m_off').value,
+      tagline: g('m_tag'), about: g('m_about'), facilities: g('m_fac'), routine: g('m_routine'), admOpen: $('#m_open').value === '1', admSession: g('m_ses'), admDeadline: g('m_dl'), admNote: g('m_note'), pay: { bkash: g('m_bk'), nagad: g('m_ng'), rocket: g('m_rk') } });
+    saveCore(); toast('সংরক্ষিত হয়েছে'); render(); }
+});
+
+</script>
+
+</body></html>
